@@ -11,6 +11,7 @@ import 'package:valence_mobile/features/profile/presentation/pages/profile_page.
 import 'package:valence_mobile/features/profile/presentation/pages/upload_identification_page.dart';
 import 'package:valence_mobile/features/security/presentation/pages/security_page.dart';
 import 'package:valence_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:valence_mobile/features/splash/presentation/splash_screen.dart'; 
 import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:valence_mobile/features/transfer/presentation/pages/transfer_page.dart';
 
@@ -43,7 +44,7 @@ class ValenceApp extends StatelessWidget {
       themeMode: ThemeMode.light,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const AuthGate(),
+      home: const SplashScreen(),
       routes: {
         LoginPage.routeName: (_) => const LoginPage(),
         BranchesPage.routeName: (_) => const BranchesPage(showAppBar: true),

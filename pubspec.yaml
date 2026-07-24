@@ -16,6 +16,8 @@
     google_sign_in: ^6.2.2
     http: ^1.2.2
     supabase_flutter: ^2.8.0
+    flutter_launcher_icons: ^0.14.4
+    lottie: ^3.5.1
 
   dev_dependencies:
     flutter_test:
