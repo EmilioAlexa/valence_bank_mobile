@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:valence_mobile/app/app_dependencies.dart';
+import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
@@ -42,9 +43,33 @@ class _DepositPageState extends State<DepositPage> {
   }
 
   Future<void> _submit() async {
+    final amount = double.tryParse(_amountController.text);
+    final description = _descriptionController.text.trim();
+    if (amount == null || amount <= 0 || amount > 1000000) {
+      AppSnackbar.show(
+        context,
+        message: 'Enter an amount greater than 0 and up to 1,000,000.',
+        type: SnackType.error,
+      );
+      return;
+    }
+    if (description.length > 255) {
+      AppSnackbar.show(
+        context,
+        message: 'The description cannot exceed 255 characters.',
+        type: SnackType.error,
+      );
+      return;
+    }
+    final confirmed = await _confirmDeposit(
+      amount: amount,
+      description: description,
+    );
+    if (!confirmed || !mounted) return;
+
     final success = await _controller.submit(
-      amount: double.tryParse(_amountController.text),
-      description: _descriptionController.text,
+      amount: amount,
+      description: description,
     );
     if (!mounted) return;
     AppSnackbar.show(
@@ -64,6 +89,50 @@ class _DepositPageState extends State<DepositPage> {
     }
   }
 
+  Future<bool> _confirmDeposit({
+    required double amount,
+    required String description,
+  }) async {
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text('Confirm deposit'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _DepositSummaryRow(
+                      label: 'Amount',
+                      value: amount.toCurrency(),
+                    ),
+                    if (description.isNotEmpty) ...[
+                      AppSpacing.gapM,
+                      _DepositSummaryRow(
+                        label: 'Description',
+                        value: description,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Confirm deposit'),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -78,7 +147,7 @@ class _DepositPageState extends State<DepositPage> {
                 Text('Deposit funds', style: AppTextStyles.headlineMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'Enter the amount required by the deposit endpoint.',
+                  'Enter the amount and an optional description.',
                   style: AppTextStyles.bodyMedium,
                 ),
                 AppSpacing.gapL,
@@ -108,6 +177,7 @@ class _DepositPageState extends State<DepositPage> {
                         hintText: 'Optional deposit description',
                         prefixIcon: Icons.notes_rounded,
                         maxLines: 3,
+                        maxLength: 255,
                         textInputAction: TextInputAction.done,
                         enabled: !_controller.isSubmitting,
                       ),
@@ -135,6 +205,14 @@ class _DepositPageState extends State<DepositPage> {
                           ),
                         ),
                       ],
+                      if (_controller.response != null) ...[
+                        AppSpacing.gapM,
+                        _DepositReceipt(
+                          message: _controller.response!.message,
+                          transactionId:
+                              _controller.response!.data.transactionId,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -143,6 +221,74 @@ class _DepositPageState extends State<DepositPage> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _DepositSummaryRow extends StatelessWidget {
+  const _DepositSummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.labelMedium),
+        AppSpacing.gapXs,
+        Text(value, style: AppTextStyles.bodyLarge),
+      ],
+    );
+  }
+}
+
+class _DepositReceipt extends StatelessWidget {
+  const _DepositReceipt({
+    required this.message,
+    required this.transactionId,
+  });
+
+  final String message;
+  final String transactionId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Deposit receipt. $message. Reference $transactionId',
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: const BoxDecoration(
+          color: AppColors.successLight,
+          borderRadius: AppRadius.radiusM,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.success,
+                ),
+                AppSpacing.gapS,
+                Expanded(
+                  child: Text(message, style: AppTextStyles.titleSmall),
+                ),
+              ],
+            ),
+            AppSpacing.gapM,
+            Text('Transaction reference', style: AppTextStyles.labelMedium),
+            AppSpacing.gapXs,
+            SelectableText(
+              transactionId,
+              style: AppTextStyles.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }

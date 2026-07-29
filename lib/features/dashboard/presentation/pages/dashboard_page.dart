@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:valence_mobile/app/app_dependencies.dart';
+import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
@@ -79,7 +80,7 @@ class _DashboardPageState extends State<DashboardPage> {
               const ValenceAppBar(title: 'Home', showBackButton: false),
               AppSpacing.gapM,
               if (_controller.isLoading)
-                const Center(child: CircularProgressIndicator())
+                const _LoadingSummary()
               else if (_controller.errorMessage != null)
                 _ErrorCard(
                   message: _controller.errorMessage!,
@@ -106,6 +107,26 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 }
 
+class _LoadingSummary extends StatelessWidget {
+  const _LoadingSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: SizedBox(
+        width: double.infinity,
+        height: 150,
+        child: Center(
+          child: Semantics(
+            label: 'Loading account information',
+            child: const CircularProgressIndicator(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AccountSummary extends StatelessWidget {
   const _AccountSummary({
     required this.name,
@@ -127,18 +148,70 @@ class _AccountSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name, style: AppTextStyles.titleMedium),
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.primaryLighter,
+                child: Text(
+                  name.initials,
+                  style: AppTextStyles.titleSmall.copyWith(
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ),
+              AppSpacing.gapM,
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium,
+                ),
+              ),
+            ],
+          ),
           AppSpacing.gapS,
-          Text(
-            '\$${balance.toStringAsFixed(2)}',
-            style: AppTextStyles.headlineLarge,
+          Text('Available balance', style: AppTextStyles.labelMedium),
+          AppSpacing.gapXs,
+          Semantics(
+            label: 'Available balance ${balance.toCurrency()}',
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                balance.toCurrency(),
+                maxLines: 1,
+                style: AppTextStyles.displayMedium,
+              ),
+            ),
           ),
           AppSpacing.gapM,
-          Text('CLABE: $clabe', style: AppTextStyles.bodyMedium),
+          const Divider(),
+          AppSpacing.gapM,
+          Text('Account CLABE', style: AppTextStyles.labelMedium),
+          AppSpacing.gapXs,
+          SelectableText(clabe, style: AppTextStyles.bodyLarge),
+          AppSpacing.gapM,
+          Text('Debit card', style: AppTextStyles.labelMedium),
           AppSpacing.gapS,
-          Text(
-            'Card: $cardNumber · Expires $expiryDate',
-            style: AppTextStyles.bodyMedium,
+          Wrap(
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(
+                label:
+                    'Card ending in ${cardNumber.length >= 4 ? cardNumber.substring(cardNumber.length - 4) : cardNumber}',
+                child: Text(
+                  cardNumber.maskedCardNumber,
+                  style: AppTextStyles.titleMedium,
+                ),
+              ),
+              Text(
+                'Expires $expiryDate',
+                style: AppTextStyles.bodyMedium,
+              ),
+            ],
           ),
         ],
       ),
@@ -159,7 +232,11 @@ class _ErrorCard extends StatelessWidget {
         children: [
           Text(message, style: AppTextStyles.bodyMedium),
           AppSpacing.gapM,
-          FilledButton(onPressed: onRetry, child: const Text('Retry')),
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Retry'),
+          ),
         ],
       ),
     );

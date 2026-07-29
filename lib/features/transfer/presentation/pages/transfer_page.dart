@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:valence_mobile/app/app_dependencies.dart';
+import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
@@ -54,9 +55,33 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Future<void> _submit() async {
+    final amount = double.tryParse(_amountController.text);
+    final description = _descriptionController.text.trim();
+    if (amount == null || amount <= 0 || amount > 1000000) {
+      AppSnackbar.show(
+        context,
+        message: 'Enter an amount greater than 0 and up to 1,000,000.',
+        type: SnackType.error,
+      );
+      return;
+    }
+    if (description.length > 255) {
+      AppSnackbar.show(
+        context,
+        message: 'The description cannot exceed 255 characters.',
+        type: SnackType.error,
+      );
+      return;
+    }
+    final confirmed = await _confirmTransfer(
+      amount: amount,
+      description: description,
+    );
+    if (!confirmed || !mounted) return;
+
     final success = await _controller.submit(
-      amount: double.tryParse(_amountController.text),
-      description: _descriptionController.text,
+      amount: amount,
+      description: description,
     );
     if (!mounted) return;
     AppSnackbar.show(
@@ -76,6 +101,61 @@ class _TransferPageState extends State<TransferPage> {
     }
   }
 
+  Future<bool> _confirmTransfer({
+    required double amount,
+    required String description,
+  }) async {
+    final recipient = _controller.recipient;
+    if (recipient == null) {
+      AppSnackbar.show(
+        context,
+        message: 'Search and confirm a recipient first.',
+        type: SnackType.error,
+      );
+      return false;
+    }
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text('Confirm transfer'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _SummaryRow(label: 'Recipient', value: recipient.name),
+                    AppSpacing.gapM,
+                    _SummaryRow(
+                      label: 'Amount',
+                      value: amount.toCurrency(),
+                    ),
+                    if (description.isNotEmpty) ...[
+                      AppSpacing.gapM,
+                      _SummaryRow(
+                        label: 'Description',
+                        value: description,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Confirm and send'),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,7 +170,7 @@ class _TransferPageState extends State<TransferPage> {
                 Text('Send money', style: AppTextStyles.headlineMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'Search the recipient before submitting the transfer.',
+                  'Search and verify the recipient before sending money.',
                   style: AppTextStyles.bodyMedium,
                 ),
                 AppSpacing.gapL,
@@ -156,22 +236,59 @@ class _TransferPageState extends State<TransferPage> {
                       ),
                       if (_controller.recipient != null) ...[
                         AppSpacing.gapM,
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundImage:
-                                _controller.recipient!.profilePhotoUrl == null
-                                    ? null
-                                    : NetworkImage(
-                                        _controller.recipient!.profilePhotoUrl!,
+                        Semantics(
+                          label:
+                              'Confirmed recipient ${_controller.recipient!.name}',
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.m),
+                            decoration: const BoxDecoration(
+                              color: AppColors.successLight,
+                              borderRadius: AppRadius.radiusM,
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: AppColors.white,
+                                  child: Text(
+                                    _controller.recipient!.name.initials,
+                                    style: AppTextStyles.titleSmall.copyWith(
+                                      color: AppColors.primaryDark,
+                                    ),
+                                  ),
+                                ),
+                                AppSpacing.gapM,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _controller.recipient!.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.titleSmall,
                                       ),
-                            child:
-                                _controller.recipient!.profilePhotoUrl == null
-                                    ? const Icon(Icons.person_rounded)
-                                    : null,
+                                      AppSpacing.gapXs,
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.verified_rounded,
+                                            size: 16,
+                                            color: AppColors.success,
+                                          ),
+                                          AppSpacing.gapXs,
+                                          Text(
+                                            'Recipient confirmed',
+                                            style: AppTextStyles.bodySmall,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          title: Text(_controller.recipient!.name),
-                          subtitle: const Text('Recipient confirmed'),
                         ),
                         AppSpacing.gapM,
                         AppTextField(
@@ -197,6 +314,7 @@ class _TransferPageState extends State<TransferPage> {
                           hintText: 'Optional transfer description',
                           prefixIcon: Icons.notes_rounded,
                           maxLines: 3,
+                          maxLength: 255,
                           textInputAction: TextInputAction.done,
                           enabled: !_controller.isSubmitting,
                         ),
@@ -226,6 +344,14 @@ class _TransferPageState extends State<TransferPage> {
                           ),
                         ),
                       ],
+                      if (_controller.response != null) ...[
+                        AppSpacing.gapM,
+                        _TransferReceipt(
+                          message: _controller.response!.message,
+                          transactionId:
+                              _controller.response!.data.transactionId,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -234,6 +360,74 @@ class _TransferPageState extends State<TransferPage> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.labelMedium),
+        AppSpacing.gapXs,
+        Text(value, style: AppTextStyles.bodyLarge),
+      ],
+    );
+  }
+}
+
+class _TransferReceipt extends StatelessWidget {
+  const _TransferReceipt({
+    required this.message,
+    required this.transactionId,
+  });
+
+  final String message;
+  final String transactionId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Transfer receipt. $message. Reference $transactionId',
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: const BoxDecoration(
+          color: AppColors.successLight,
+          borderRadius: AppRadius.radiusM,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.success,
+                ),
+                AppSpacing.gapS,
+                Expanded(
+                  child: Text(message, style: AppTextStyles.titleSmall),
+                ),
+              ],
+            ),
+            AppSpacing.gapM,
+            Text('Transaction reference', style: AppTextStyles.labelMedium),
+            AppSpacing.gapXs,
+            SelectableText(
+              transactionId,
+              style: AppTextStyles.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }

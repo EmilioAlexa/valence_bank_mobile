@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:valence_mobile/app/app_dependencies.dart';
+import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
@@ -50,7 +51,9 @@ class _ProfilePageState extends State<ProfilePage> {
           content: AppTextField(
             controller: textController,
             label: 'Name',
+            helperText: 'Between 3 and 40 characters',
             textInputAction: TextInputAction.done,
+            maxLength: 40,
           ),
           actions: [
             TextButton(
@@ -107,7 +110,6 @@ class _ProfilePageState extends State<ProfilePage> {
                   _ProfileDetails(
                     name: _controller.account!.name,
                     clabe: _controller.account!.clabe,
-                    photoUrl: _controller.account!.profilePhotoUrl,
                     isSaving: _controller.isSaving,
                     onEditName: _editName,
                   )
@@ -138,14 +140,12 @@ class _ProfileDetails extends StatelessWidget {
   const _ProfileDetails({
     required this.name,
     required this.clabe,
-    required this.photoUrl,
     required this.isSaving,
     required this.onEditName,
   });
 
   final String name;
   final String clabe;
-  final String? photoUrl;
   final bool isSaving;
   final VoidCallback onEditName;
 
@@ -156,15 +156,30 @@ class _ProfileDetails extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 38,
-            backgroundImage: photoUrl == null ? null : NetworkImage(photoUrl!),
-            child: photoUrl == null
-                ? const Icon(Icons.person_rounded, size: 36)
-                : null,
+            backgroundColor: AppColors.primaryLighter,
+            child: Text(
+              name.initials,
+              style: AppTextStyles.headlineMedium.copyWith(
+                color: AppColors.primaryDark,
+              ),
+            ),
           ),
           AppSpacing.gapM,
-          Text(name, style: AppTextStyles.titleLarge),
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.titleLarge,
+          ),
           AppSpacing.gapS,
-          Text('CLABE: $clabe', style: AppTextStyles.bodyMedium),
+          Text('Account CLABE', style: AppTextStyles.labelMedium),
+          AppSpacing.gapXs,
+          SelectableText(
+            clabe,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMedium,
+          ),
           AppSpacing.gapM,
           FilledButton.icon(
             onPressed: isSaving ? null : onEditName,
@@ -174,7 +189,7 @@ class _ProfileDetails extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.edit_rounded),
-            label: const Text('Edit name'),
+            label: const Text('Edit profile'),
           ),
         ],
       ),
@@ -195,7 +210,11 @@ class _ProfileError extends StatelessWidget {
         children: [
           Text(message),
           AppSpacing.gapM,
-          FilledButton(onPressed: onRetry, child: const Text('Retry')),
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Retry'),
+          ),
         ],
       ),
     );

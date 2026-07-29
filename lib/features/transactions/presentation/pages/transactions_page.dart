@@ -6,6 +6,7 @@ import 'package:valence_mobile/core/widgets/widgets.dart';
 import 'package:valence_mobile/features/transactions/domain/models/transaction.dart';
 import 'package:valence_mobile/features/transactions/domain/use_cases/get_movements.dart';
 import 'package:valence_mobile/features/transactions/presentation/controllers/transactions_controller.dart';
+import 'package:valence_mobile/features/transactions/presentation/models/transaction_view_data.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -109,17 +110,64 @@ class _TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fields = transaction.toJson().entries.toList(growable: false);
+    final data = TransactionViewData.fromTransaction(transaction);
+    final amountColor = switch (data.isPositive) {
+      true => AppColors.success,
+      false => AppColors.textPrimary,
+      null => AppColors.textPrimary,
+    };
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          for (final field in fields) ...[
-            Text(
-              '${field.key}: ${field.value ?? '—'}',
-              style: AppTextStyles.bodyMedium,
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: AppColors.primaryLighter,
+              borderRadius: AppRadius.radiusM,
             ),
-            if (field != fields.last) AppSpacing.gapS,
+            child: Icon(
+              data.icon,
+              color: AppColors.primaryDark,
+              semanticLabel: data.title,
+            ),
+          ),
+          AppSpacing.gapM,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  data.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleSmall,
+                ),
+                AppSpacing.gapXs,
+                Text(
+                  data.subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          if (data.amount != null) ...[
+            AppSpacing.gapS,
+            Flexible(
+              child: Text(
+                data.amount!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: AppTextStyles.titleSmall.copyWith(
+                  color: amountColor,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
           ],
         ],
       ),

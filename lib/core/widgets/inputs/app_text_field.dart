@@ -25,6 +25,7 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.validator,
     this.maxLines = 1,
+    this.maxLength,
     this.inputFormatters,
     this.focusNode,
   });
@@ -44,6 +45,7 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final String? Function(String?)? validator;
   final int maxLines;
+  final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
   final FocusNode? focusNode;
 
@@ -66,6 +68,7 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           autofocus: autofocus,
           maxLines: maxLines,
+          maxLength: maxLength,
           onChanged: onChanged,
           validator: validator,
           inputFormatters: inputFormatters,
