@@ -28,21 +28,30 @@ class AppTextStyles {
   }
 
   // Display — hero balances, splash headlines
-  static TextStyle displayLarge = _base(fontSize: 40, fontWeight: FontWeight.w700, height: 1.15);
-  static TextStyle displayMedium = _base(fontSize: 32, fontWeight: FontWeight.w700, height: 1.2);
+  static TextStyle displayLarge =
+      _base(fontSize: 40, fontWeight: FontWeight.w700, height: 1.15);
+  static TextStyle displayMedium =
+      _base(fontSize: 32, fontWeight: FontWeight.w700, height: 1.2);
 
   // Headline — page-level headers
-  static TextStyle headlineLarge = _base(fontSize: 28, fontWeight: FontWeight.w700, height: 1.25);
-  static TextStyle headlineMedium = _base(fontSize: 24, fontWeight: FontWeight.w600, height: 1.3);
-  static TextStyle headlineSmall = _base(fontSize: 20, fontWeight: FontWeight.w600, height: 1.3);
+  static TextStyle headlineLarge =
+      _base(fontSize: 28, fontWeight: FontWeight.w700, height: 1.25);
+  static TextStyle headlineMedium =
+      _base(fontSize: 24, fontWeight: FontWeight.w600, height: 1.3);
+  static TextStyle headlineSmall =
+      _base(fontSize: 20, fontWeight: FontWeight.w600, height: 1.3);
 
   // Title — section headers, card titles
-  static TextStyle titleLarge = _base(fontSize: 18, fontWeight: FontWeight.w600);
-  static TextStyle titleMedium = _base(fontSize: 16, fontWeight: FontWeight.w600);
-  static TextStyle titleSmall = _base(fontSize: 14, fontWeight: FontWeight.w600);
+  static TextStyle titleLarge =
+      _base(fontSize: 18, fontWeight: FontWeight.w600);
+  static TextStyle titleMedium =
+      _base(fontSize: 16, fontWeight: FontWeight.w600);
+  static TextStyle titleSmall =
+      _base(fontSize: 14, fontWeight: FontWeight.w600);
 
   // Body — standard content
-  static TextStyle bodyLarge = _base(fontSize: 16, fontWeight: FontWeight.w400, height: 1.5);
+  static TextStyle bodyLarge =
+      _base(fontSize: 16, fontWeight: FontWeight.w400, height: 1.5);
   static TextStyle bodyMedium = _base(
     fontSize: 14,
     fontWeight: FontWeight.w400,
@@ -57,7 +66,8 @@ class AppTextStyles {
   );
 
   // Label — buttons, chips, form labels
-  static TextStyle labelLarge = _base(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1);
+  static TextStyle labelLarge =
+      _base(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1);
   static TextStyle labelMedium = _base(
     fontSize: 12,
     fontWeight: FontWeight.w600,
@@ -93,5 +103,6 @@ class AppTextStyles {
 
   /// Dark-surface variants — for use on [AppColors.dark] /
   /// [AppColors.primaryDark] backgrounds (e.g. card screens, headers).
-  static TextStyle onDark(TextStyle style) => style.copyWith(color: AppColors.white);
+  static TextStyle onDark(TextStyle style) =>
+      style.copyWith(color: AppColors.white);
 }

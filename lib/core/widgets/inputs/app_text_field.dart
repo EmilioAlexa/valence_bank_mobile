@@ -53,7 +53,9 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(label!, style: AppTextStyles.labelMedium.copyWith(color: AppColors.textPrimary)),
+          Text(label!,
+              style: AppTextStyles.labelMedium
+                  .copyWith(color: AppColors.textPrimary)),
           AppSpacing.gapXs,
         ],
         TextFormField(

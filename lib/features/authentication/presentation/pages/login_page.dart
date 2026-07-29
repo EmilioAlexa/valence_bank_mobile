@@ -94,8 +94,7 @@ class _LoginPageState extends State<LoginPage> {
                 SizedBox(
                   height: 53,
                   child: ElevatedButton.icon(
-                    onPressed:
-                        _controller.isLoading ? null : _signInWithGoogle,
+                    onPressed: _controller.isLoading ? null : _signInWithGoogle,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.textSecondary,

@@ -1,14 +1,13 @@
-import 'package:valence_mobile/core/constants/api_routes.dart';
-import 'package:valence_mobile/core/services/api_service.dart';
 import 'package:valence_mobile/features/transfer/data/dto/transfer_request_dto.dart';
+import 'package:valence_mobile/features/transfer/data/services/transfer_data_service.dart';
 import 'package:valence_mobile/features/transfer/domain/models/transfer_response.dart';
 import 'package:valence_mobile/features/transfer/domain/repositories/transfer_repository.dart';
 
 class ApiTransferRepository implements TransferRepository {
-  ApiTransferRepository({required ApiService apiService})
-      : _apiService = apiService;
+  ApiTransferRepository({required TransferDataService dataService})
+      : _dataService = dataService;
 
-  final ApiService _apiService;
+  final TransferDataService _dataService;
 
   @override
   Future<TransferResponse> transfer({
@@ -21,10 +20,7 @@ class ApiTransferRepository implements TransferRepository {
       amount: amount,
       description: description,
     );
-    final json = await _apiService.post(
-      ApiRoutes.transfer,
-      body: request.toJson(),
-    );
+    final json = await _dataService.transfer(request);
     return TransferResponse.fromJson(json);
   }
 }

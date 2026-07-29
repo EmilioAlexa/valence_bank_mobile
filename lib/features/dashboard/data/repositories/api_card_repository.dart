@@ -1,17 +1,16 @@
-import 'package:valence_mobile/core/constants/api_routes.dart';
-import 'package:valence_mobile/core/services/api_service.dart';
+import 'package:valence_mobile/features/dashboard/data/services/card_data_service.dart';
 import 'package:valence_mobile/features/dashboard/domain/models/bank_card.dart';
 import 'package:valence_mobile/features/dashboard/domain/repositories/card_repository.dart';
 
 class ApiCardRepository implements CardRepository {
-  ApiCardRepository({required ApiService apiService})
-      : _apiService = apiService;
+  ApiCardRepository({required CardDataService dataService})
+      : _dataService = dataService;
 
-  final ApiService _apiService;
+  final CardDataService _dataService;
 
   @override
   Future<BankCard> getMyCard() async {
-    final json = await _apiService.get(ApiRoutes.card);
+    final json = await _dataService.getMyCard();
     return BankCard.fromJson(json);
   }
 }

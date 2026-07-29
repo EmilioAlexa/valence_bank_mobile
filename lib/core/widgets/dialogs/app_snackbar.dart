@@ -34,7 +34,9 @@ class AppSnackbar {
             children: [
               Icon(icon, color: AppColors.white, size: 20),
               const SizedBox(width: 12),
-              Expanded(child: Text(message, style: const TextStyle(color: AppColors.white))),
+              Expanded(
+                  child: Text(message,
+                      style: const TextStyle(color: AppColors.white))),
             ],
           ),
         ),

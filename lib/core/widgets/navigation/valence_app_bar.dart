@@ -36,7 +36,8 @@ class ValenceAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: canPop
           ? IconButton(
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-              onPressed: onBackPressed ?? () => Navigator.of(context).maybePop(),
+              onPressed:
+                  onBackPressed ?? () => Navigator.of(context).maybePop(),
             )
           : null,
       title: titleWidget ??

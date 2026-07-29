@@ -1,0 +1,105 @@
+import 'package:flutter/foundation.dart';
+import 'package:valence_mobile/core/exceptions/api_exception.dart';
+import 'package:valence_mobile/features/profile/domain/models/account.dart';
+import 'package:valence_mobile/features/profile/domain/use_cases/get_my_account.dart';
+import 'package:valence_mobile/features/profile/domain/use_cases/update_account_name.dart';
+
+class ProfileController extends ChangeNotifier {
+  ProfileController({
+    required GetMyAccount getMyAccount,
+    required UpdateAccountName updateAccountName,
+  })  : _getMyAccount = getMyAccount,
+        _updateAccountName = updateAccountName;
+
+  final GetMyAccount _getMyAccount;
+  final UpdateAccountName _updateAccountName;
+
+  Account? _account;
+  String? _errorMessage;
+  bool _isLoading = false;
+  bool _isSaving = false;
+  bool _isDisposed = false;
+  Future<void>? _loadInProgress;
+
+  Account? get account => _account;
+  String? get errorMessage => _errorMessage;
+  bool get isLoading => _isLoading;
+  bool get isSaving => _isSaving;
+
+  Future<void> load({bool force = false}) {
+    if (!force && _account != null) return Future<void>.value();
+    final active = _loadInProgress;
+    if (active != null) return active;
+    final request = _load();
+    _loadInProgress = request;
+    return request.whenComplete(() {
+      if (identical(_loadInProgress, request)) {
+        _loadInProgress = null;
+      }
+    });
+  }
+
+  Future<void> _load() async {
+    _isLoading = true;
+    _errorMessage = null;
+    _notify();
+    try {
+      _account = await _getMyAccount();
+    } on ApiException catch (error) {
+      _errorMessage = _messageFor(error);
+    } catch (_) {
+      _errorMessage = 'No fue posible cargar el perfil.';
+    } finally {
+      _isLoading = false;
+      _notify();
+    }
+  }
+
+  Future<bool> updateName(String name) async {
+    final normalized = name.trim();
+    if (_isSaving) return false;
+    if (normalized.length < 3 || normalized.length > 40) {
+      _errorMessage = 'El nombre debe tener entre 3 y 40 caracteres.';
+      _notify();
+      return false;
+    }
+    _isSaving = true;
+    _errorMessage = null;
+    _notify();
+    try {
+      _account = await _updateAccountName(normalized);
+      return true;
+    } on ApiException catch (error) {
+      _errorMessage = _messageFor(error);
+      return false;
+    } catch (_) {
+      _errorMessage = 'No fue posible actualizar el perfil.';
+      return false;
+    } finally {
+      _isSaving = false;
+      _notify();
+    }
+  }
+
+  String _messageFor(ApiException error) {
+    if (error.statusCode == 401) {
+      return 'Tu sesión expiró. Inicia sesión nuevamente.';
+    }
+    if (error.statusCode == 404) {
+      return 'No se encontró la cuenta.';
+    }
+    return error.message;
+  }
+
+  void _notify() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+}

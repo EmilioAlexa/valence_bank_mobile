@@ -64,7 +64,7 @@ class AppShadows {
 
   static List<BoxShadow> get card => [
         BoxShadow(
-          color: AppColors.primaryDark.withOpacity(0.08),
+          color: AppColors.primaryDark.withValues(alpha: 0.08),
           blurRadius: 24,
           offset: const Offset(0, 10),
         ),
@@ -72,7 +72,7 @@ class AppShadows {
 
   static List<BoxShadow> get raised => [
         BoxShadow(
-          color: AppColors.dark.withOpacity(0.18),
+          color: AppColors.dark.withValues(alpha: 0.18),
           blurRadius: 30,
           offset: const Offset(0, 14),
         ),

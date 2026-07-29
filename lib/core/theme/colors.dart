@@ -86,10 +86,10 @@ class AppColors {
   // ---------------------------------------------------------------------
   // OVERLAYS
   // ---------------------------------------------------------------------
-  static Color scrim = dark.withOpacity(0.55);
-  static Color shadowColor = primaryDark.withOpacity(0.12);
+  static Color scrim = dark.withValues(alpha: 0.55);
+  static Color shadowColor = primaryDark.withValues(alpha: 0.12);
 
-  /// Returns [primary] with custom opacity — use instead of inline
-  /// `.withOpacity()` calls scattered through the UI.
-  static Color primaryOpacity(double opacity) => primary.withOpacity(opacity);
+  /// Returns [primary] with a custom alpha value.
+  static Color primaryOpacity(double opacity) =>
+      primary.withValues(alpha: opacity);
 }

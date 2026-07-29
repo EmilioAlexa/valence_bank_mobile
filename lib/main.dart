@@ -10,7 +10,7 @@ Future<void> main() async {
   await dotenv.load(fileName: '.env');
   await Supabase.initialize(
     url: _requiredEnv('SUPABASE_URL'),
-    anonKey: _requiredEnv('SUPABASE_ANON_KEY'),
+    publishableKey: _requiredEnv('SUPABASE_ANON_KEY'),
   );
   runApp(const ValenceApp());
 }

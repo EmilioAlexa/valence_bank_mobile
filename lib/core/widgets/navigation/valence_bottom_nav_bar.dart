@@ -4,7 +4,8 @@ import '../../theme/spacing.dart';
 import '../../theme/text_styles.dart';
 
 class ValenceNavItem {
-  const ValenceNavItem({required this.icon, required this.activeIcon, required this.label});
+  const ValenceNavItem(
+      {required this.icon, required this.activeIcon, required this.label});
 
   final IconData icon;
   final IconData activeIcon;
@@ -34,8 +35,10 @@ class ValenceBottomNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, AppSpacing.m),
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s, horizontal: AppSpacing.s),
+        margin: const EdgeInsets.fromLTRB(
+            AppSpacing.m, 0, AppSpacing.m, AppSpacing.m),
+        padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.s, horizontal: AppSpacing.s),
         decoration: BoxDecoration(
           color: scheme.surface,
           borderRadius: AppRadius.radiusXl,
@@ -58,15 +61,20 @@ class ValenceBottomNavBar extends StatelessWidget {
                     children: [
                       Icon(
                         isActive ? item.activeIcon : item.icon,
-                        color: isActive ? AppColors.primary : AppColors.textTertiary,
+                        color: isActive
+                            ? AppColors.primary
+                            : AppColors.textTertiary,
                         size: 24,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         item.label,
                         style: AppTextStyles.labelSmall.copyWith(
-                          color: isActive ? AppColors.primary : AppColors.textTertiary,
-                          fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                          color: isActive
+                              ? AppColors.primary
+                              : AppColors.textTertiary,
+                          fontWeight:
+                              isActive ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
                     ],

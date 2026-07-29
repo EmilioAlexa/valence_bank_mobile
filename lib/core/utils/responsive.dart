@@ -27,13 +27,17 @@ class Responsive {
     return DeviceType.mobile;
   }
 
-  static bool isMobile(BuildContext context) => of(context) == DeviceType.mobile;
-  static bool isTablet(BuildContext context) => of(context) == DeviceType.tablet;
-  static bool isDesktop(BuildContext context) => of(context) == DeviceType.desktop;
+  static bool isMobile(BuildContext context) =>
+      of(context) == DeviceType.mobile;
+  static bool isTablet(BuildContext context) =>
+      of(context) == DeviceType.tablet;
+  static bool isDesktop(BuildContext context) =>
+      of(context) == DeviceType.desktop;
 
   /// Width of [MediaQuery] for the current context.
   static double width(BuildContext context) => MediaQuery.sizeOf(context).width;
-  static double height(BuildContext context) => MediaQuery.sizeOf(context).height;
+  static double height(BuildContext context) =>
+      MediaQuery.sizeOf(context).height;
 
   /// Scales a base font/spacing [value] gently between mobile and
   /// tablet so type and spacing don't feel cramped on larger screens.
@@ -90,7 +94,8 @@ class ResponsivePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+        constraints:
+            BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
         child: Padding(
           padding: padding ?? Responsive.pagePadding(context),
           child: child,
@@ -99,9 +104,7 @@ class ResponsivePage extends StatelessWidget {
     );
 
     return SafeArea(
-      child: scrollable
-          ? SingleChildScrollView(child: content)
-          : content,
+      child: scrollable ? SingleChildScrollView(child: content) : content,
     );
   }
 }

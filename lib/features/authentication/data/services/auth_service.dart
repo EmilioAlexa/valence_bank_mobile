@@ -16,7 +16,8 @@ class AuthService {
     GoogleSignIn? googleSignIn,
     SupabaseSessionManager? sessionManager,
   })  : _client = client ?? Supabase.instance.client,
-        _sessionManager = sessionManager ?? SupabaseSessionManager(client: client),
+        _sessionManager =
+            sessionManager ?? SupabaseSessionManager(client: client),
         _googleSignIn = googleSignIn ?? _createGoogleSignIn();
 
   final SupabaseClient _client;
@@ -39,9 +40,7 @@ class AuthService {
       final googleAuth = await googleUser.authentication;
       final idToken = googleAuth.idToken;
       final googleAccessToken = googleAuth.accessToken;
-      if (idToken == null ||
-          idToken.isEmpty ||
-          googleAccessToken == null) {
+      if (idToken == null || idToken.isEmpty || googleAccessToken == null) {
         throw const AuthSignInException(
           'Google no devolvió las credenciales necesarias. Inténtalo de nuevo.',
         );
@@ -92,10 +91,8 @@ class AuthService {
   }
 
   static GoogleSignIn _createGoogleSignIn() {
-    final webClientId =
-        EnvironmentConstants.optional('GOOGLE_WEB_CLIENT_ID');
-    final iosClientId =
-        EnvironmentConstants.optional('GOOGLE_IOS_CLIENT_ID');
+    final webClientId = EnvironmentConstants.optional('GOOGLE_WEB_CLIENT_ID');
+    final iosClientId = EnvironmentConstants.optional('GOOGLE_IOS_CLIENT_ID');
 
     return GoogleSignIn(
       // Web requires its OAuth client ID. On iOS it is optional when the
@@ -105,5 +102,4 @@ class AuthService {
       serverClientId: kIsWeb ? null : webClientId,
     );
   }
-
 }

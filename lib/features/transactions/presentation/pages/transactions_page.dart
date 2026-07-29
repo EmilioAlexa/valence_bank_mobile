@@ -1,43 +1,166 @@
 import 'package:flutter/material.dart';
+import 'package:valence_mobile/app/app_dependencies.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
+import 'package:valence_mobile/features/transactions/domain/models/transaction.dart';
+import 'package:valence_mobile/features/transactions/domain/use_cases/get_movements.dart';
+import 'package:valence_mobile/features/transactions/presentation/controllers/transactions_controller.dart';
 
-class TransactionsPage extends StatelessWidget {
+class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
 
   static const routeName = '/transactions';
 
   @override
+  State<TransactionsPage> createState() => _TransactionsPageState();
+}
+
+class _TransactionsPageState extends State<TransactionsPage> {
+  late final TransactionsController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TransactionsController(
+      getMovements: GetMovements(AppDependencies.movementRepository),
+    )..loadInitial();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ResponsivePage(
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return ResponsivePage(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ValenceAppBar(
+                title: 'Transactions',
+                showBackButton: false,
+              ),
+              AppSpacing.gapM,
+              Text('Activity', style: AppTextStyles.headlineMedium),
+              const SizedBox(height: 6),
+              Text(
+                'A clear view of every account movement.',
+                style: AppTextStyles.bodyMedium,
+              ),
+              AppSpacing.gapL,
+              if (_controller.isInitialLoading)
+                const Center(child: CircularProgressIndicator())
+              else if (_controller.errorMessage != null &&
+                  _controller.transactions.isEmpty)
+                _TransactionsError(
+                  message: _controller.errorMessage!,
+                  onRetry: () => _controller.loadInitial(force: true),
+                )
+              else if (_controller.transactions.isEmpty)
+                const _EmptyTransactions()
+              else ...[
+                for (final transaction in _controller.transactions) ...[
+                  _TransactionCard(transaction: transaction),
+                  AppSpacing.gapM,
+                ],
+                if (_controller.errorMessage != null)
+                  Text(
+                    _controller.errorMessage!,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                if (_controller.hasMore)
+                  Center(
+                    child: FilledButton(
+                      onPressed: _controller.isLoadingNextPage
+                          ? null
+                          : _controller.loadNextPage,
+                      child: _controller.isLoadingNextPage
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text('Load more'),
+                    ),
+                  ),
+              ],
+              AppSpacing.gapXl,
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TransactionCard extends StatelessWidget {
+  const _TransactionCard({required this.transaction});
+
+  final Transaction transaction;
+
+  @override
+  Widget build(BuildContext context) {
+    final fields = transaction.toJson().entries.toList(growable: false);
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ValenceAppBar(title: 'Transactions', showBackButton: false),
-          AppSpacing.gapM,
-          Text('Activity', style: AppTextStyles.headlineMedium),
-          const SizedBox(height: 6),
-          Text(
-            'A clear view of every account movement.',
-            style: AppTextStyles.bodyMedium,
-          ),
-          AppSpacing.gapL,
-          const AppCard(
-            child: Row(
-              children: [
-                Icon(Icons.receipt_long_outlined, color: AppColors.primary),
-                SizedBox(width: AppSpacing.m),
-                Expanded(
-                  child: Text(
-                    'No transaction data has been loaded.',
-                    style: AppTextStyles.bodyMedium,
-                  ),
-                ),
-              ],
+          for (final field in fields) ...[
+            Text(
+              '${field.key}: ${field.value ?? '—'}',
+              style: AppTextStyles.bodyMedium,
             ),
-          ),
-          AppSpacing.gapXl,
+            if (field != fields.last) AppSpacing.gapS,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyTransactions extends StatelessWidget {
+  const _EmptyTransactions();
+
+  @override
+  Widget build(BuildContext context) {
+    return const AppCard(
+      child: Row(
+        children: [
+          Icon(Icons.receipt_long_outlined, color: AppColors.primary),
+          SizedBox(width: AppSpacing.m),
+          Expanded(child: Text('No transactions found.')),
+        ],
+      ),
+    );
+  }
+}
+
+class _TransactionsError extends StatelessWidget {
+  const _TransactionsError({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        children: [
+          Text(message),
+          AppSpacing.gapM,
+          FilledButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );
