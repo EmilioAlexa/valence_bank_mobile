@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:valence_mobile/core/constants/theme/theme.dart';
+import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/features/authentication/presentation/pages/login_page.dart';
 import 'package:valence_mobile/features/maps/presentation/pages/branches_page.dart';
 import 'package:valence_mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:valence_mobile/features/settings/presentation/pages/settings_page.dart';
-import 'package:valence_mobile/features/splash/presentation/splash_screen.dart';
+import 'package:valence_mobile/features/splash/presentation/pages/splash_screen.dart';
 import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:valence_mobile/features/transfer/presentation/pages/transfer_page.dart';
 

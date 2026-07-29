@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../constants/theme/spacing.dart';
+import '../../theme/spacing.dart';
 
 /// Base surface used for any card-like container — settings rows,
 /// list groupings, info panels. Specialized cards (balance,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../constants/theme/colors.dart';
+import '../../theme/colors.dart';
 
 enum SnackType { success, error, info }
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:valence_mobile/core/constants/theme/theme.dart';
+import 'package:valence_mobile/core/theme/theme.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({

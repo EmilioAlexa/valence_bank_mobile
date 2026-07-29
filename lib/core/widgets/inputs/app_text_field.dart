@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../constants/theme/colors.dart';
-import '../../constants/theme/spacing.dart';
-import '../../constants/theme/text_styles.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/text_styles.dart';
 
 /// Standard text input used across forms (login, sign up, profile,
 /// transfers). Wraps [TextFormField] with consistent label/error

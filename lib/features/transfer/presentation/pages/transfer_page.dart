@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:valence_mobile/core/constants/theme/theme.dart';
+import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
 

@@ -3,26 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:valence_mobile/core/constants/environment_constants.dart';
+import 'package:valence_mobile/features/authentication/domain/exceptions/auth_sign_in_exception.dart';
+import 'package:valence_mobile/features/authentication/domain/models/auth_status.dart';
 
-/// The outcome of a Google sign-in attempt.
-enum GoogleSignInStatus { authenticated, cancelled }
-
-/// A user-safe error raised when authentication cannot be completed.
-class AuthSignInException implements Exception {
-  const AuthSignInException(this.message, [this.cause]);
-
-  final String message;
-  final Object? cause;
-
-  @override
-  String toString() => message;
-}
-
-/// The single entry point for all authentication operations in the app.
-/// Supabase owns persistence and refresh of the resulting session.
 class AuthService {
   AuthService({
     SupabaseClient? client,
@@ -96,8 +82,10 @@ class AuthService {
   }
 
   static GoogleSignIn _createGoogleSignIn() {
-    final webClientId = _environmentValue('GOOGLE_WEB_CLIENT_ID');
-    final iosClientId = _environmentValue('GOOGLE_IOS_CLIENT_ID');
+    final webClientId =
+        EnvironmentConstants.optional('GOOGLE_WEB_CLIENT_ID');
+    final iosClientId =
+        EnvironmentConstants.optional('GOOGLE_IOS_CLIENT_ID');
 
     return GoogleSignIn(
       // Web requires its OAuth client ID. On iOS it is optional when the
@@ -108,8 +96,4 @@ class AuthService {
     );
   }
 
-  static String? _environmentValue(String key) {
-    final value = dotenv.env[key]?.trim();
-    return value == null || value.isEmpty ? null : value;
-  }
 }

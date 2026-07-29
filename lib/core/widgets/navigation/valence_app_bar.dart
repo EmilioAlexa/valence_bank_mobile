@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/theme/text_styles.dart';
+import '../../theme/text_styles.dart';
 
 class ValenceAppBar extends StatelessWidget implements PreferredSizeWidget {
   const ValenceAppBar({

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:valence_mobile/core/constants/theme/theme.dart';
+import 'package:valence_mobile/app/app_dependencies.dart';
+import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/widgets/dialogs/app_snackbar.dart';
-import 'package:valence_mobile/features/authentication/auth_service.dart';
+import 'package:valence_mobile/features/authentication/presentation/controllers/login_controller.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -13,32 +14,38 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _authService = AuthService();
-  bool _isLoading = false;
+  late final LoginController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = LoginController(
+      repository: AppDependencies.authRepository,
+    )..addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_refresh)
+      ..dispose();
+    super.dispose();
+  }
 
   Future<void> _signInWithGoogle() async {
-    setState(() => _isLoading = true);
-    try {
-      await _authService.signInWithGoogle();
-      // AuthGate observes Supabase's auth-state stream and changes the screen.
-    } on AuthSignInException catch (error) {
-      if (mounted) {
-        AppSnackbar.show(
-          context,
-          message: error.message,
-          type: SnackType.error,
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        AppSnackbar.show(
-          context,
-          message: 'No pudimos iniciar sesión. Inténtalo de nuevo.',
-          type: SnackType.error,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    await _controller.signInWithGoogle();
+    final errorMessage = _controller.errorMessage;
+    if (mounted && errorMessage != null) {
+      AppSnackbar.show(
+        context,
+        message: errorMessage,
+        type: SnackType.error,
+      );
+      _controller.clearError();
     }
   }
 
@@ -87,7 +94,8 @@ class _LoginPageState extends State<LoginPage> {
                 SizedBox(
                   height: 53,
                   child: ElevatedButton.icon(
-                    onPressed: _isLoading ? null : _signInWithGoogle,
+                    onPressed:
+                        _controller.isLoading ? null : _signInWithGoogle,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.textSecondary,
@@ -98,7 +106,7 @@ class _LoginPageState extends State<LoginPage> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    icon: _isLoading
+                    icon: _controller.isLoading
                         ? const SizedBox(
                             height: 20,
                             width: 20,

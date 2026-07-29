@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../constants/theme/colors.dart';
-import '../../constants/theme/spacing.dart';
-import '../../constants/theme/text_styles.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/text_styles.dart';
 
 class ValenceNavItem {
   const ValenceNavItem({required this.icon, required this.activeIcon, required this.label});

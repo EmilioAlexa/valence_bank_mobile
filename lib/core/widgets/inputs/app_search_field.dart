@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../constants/theme/text_styles.dart';
+import '../../theme/text_styles.dart';
 
 /// Search input used on screens like "Search for Branch" or
 /// "Search Transactions" — pill-shaped, with leading search icon and

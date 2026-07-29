@@ -1,0 +1,1 @@
+enum SplashState { waiting, ready }
