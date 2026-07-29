@@ -1,7 +1,5 @@
 import 'package:valence_mobile/core/constants/api_routes.dart';
 import 'package:valence_mobile/core/services/api_service.dart';
-import 'package:valence_mobile/features/profile/data/dto/account_dto.dart';
-import 'package:valence_mobile/features/profile/data/dto/recipient_account_dto.dart';
 import 'package:valence_mobile/features/profile/domain/models/account.dart';
 import 'package:valence_mobile/features/profile/domain/models/recipient_account.dart';
 import 'package:valence_mobile/features/profile/domain/repositories/account_repository.dart';
@@ -15,7 +13,7 @@ class ApiAccountRepository implements AccountRepository {
   @override
   Future<Account> getMyAccount() async {
     final json = await _apiService.get(ApiRoutes.myAccount);
-    return AccountDto.fromJson(json).toDomain();
+    return Account.fromJson(json);
   }
 
   @override
@@ -24,7 +22,7 @@ class ApiAccountRepository implements AccountRepository {
       ApiRoutes.account,
       queryParameters: {'clabe': clabe},
     );
-    return RecipientAccountDto.fromJson(json).toDomain();
+    return RecipientAccount.fromJson(json);
   }
 
   @override
@@ -33,7 +31,7 @@ class ApiAccountRepository implements AccountRepository {
       ApiRoutes.account,
       queryParameters: {'cardNumber': cardNumber},
     );
-    return RecipientAccountDto.fromJson(json).toDomain();
+    return RecipientAccount.fromJson(json);
   }
 
   @override
@@ -42,6 +40,6 @@ class ApiAccountRepository implements AccountRepository {
       ApiRoutes.myAccount,
       body: {'name': name},
     );
-    return AccountDto.fromJson(json).toDomain();
+    return Account.fromJson(json);
   }
 }

@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
-import 'package:valence_mobile/features/dashboard/presentation/models/quick_action_data.dart';
+
+typedef QuickAction = ({
+  IconData icon,
+  String label,
+  String routeName,
+});
 
 class QuickActionGrid extends StatelessWidget {
   const QuickActionGrid({super.key, required this.actions});
 
-  final List<QuickActionData> actions;
+  final List<QuickAction> actions;
 
   @override
   Widget build(BuildContext context) {

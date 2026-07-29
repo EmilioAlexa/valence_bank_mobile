@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
-import 'package:valence_mobile/features/dashboard/presentation/models/quick_action_data.dart';
 import 'package:valence_mobile/features/dashboard/presentation/widgets/quick_action_grid.dart';
 import 'package:valence_mobile/features/dashboard/presentation/widgets/section_header.dart';
 import 'package:valence_mobile/features/maps/presentation/pages/branches_page.dart';
@@ -14,24 +13,24 @@ class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
   static const _actions = [
-    QuickActionData(
-      Icons.swap_horiz_rounded,
-      'Transfer',
+    (
+      icon: Icons.swap_horiz_rounded,
+      label: 'Transfer',
       routeName: TransferPage.routeName,
     ),
-    QuickActionData(
-      Icons.receipt_long_rounded,
-      'Transactions',
+    (
+      icon: Icons.receipt_long_rounded,
+      label: 'Transactions',
       routeName: TransactionsPage.routeName,
     ),
-    QuickActionData(
-      Icons.location_on_rounded,
-      'Branches',
+    (
+      icon: Icons.location_on_rounded,
+      label: 'Branches',
       routeName: BranchesPage.routeName,
     ),
-    QuickActionData(
-      Icons.person_rounded,
-      'Profile',
+    (
+      icon: Icons.person_rounded,
+      label: 'Profile',
       routeName: ProfilePage.routeName,
     ),
   ];

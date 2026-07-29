@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:valence_mobile/core/dto/api_error_dto.dart';
+import 'package:valence_mobile/core/dto/api_error_response.dart';
 import 'package:valence_mobile/core/exceptions/api_exception.dart';
 
 extension HttpResponseExtensions on http.Response {
@@ -28,10 +28,10 @@ extension HttpResponseExtensions on http.Response {
     if (statusCode >= 200 && statusCode < 300) return decoded;
 
     final error = decoded is Map<String, dynamic>
-        ? ApiErrorDto.fromJson(decoded)
-        : const ApiErrorDto(message: 'Unexpected server error.');
+        ? ApiErrorResponse.fromJson(decoded)
+        : const ApiErrorResponse(error: 'Unexpected server error.');
     throw ApiException(
-      message: error.message,
+      message: error.error,
       statusCode: statusCode,
       details: error.details,
     );
