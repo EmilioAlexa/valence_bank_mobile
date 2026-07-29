@@ -1,16 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:valence_mobile/core/exceptions/api_exception.dart';
+import 'package:valence_mobile/core/exceptions/document_exception.dart';
 import 'package:valence_mobile/core/models/page_request.dart';
+import 'package:valence_mobile/core/models/pdf_movement_row.dart';
+import 'package:valence_mobile/core/services/pdf_document_service.dart';
+import 'package:valence_mobile/core/services/pdf_share_service.dart';
 import 'package:valence_mobile/features/transactions/domain/models/transaction.dart';
 import 'package:valence_mobile/features/transactions/domain/use_cases/get_movements.dart';
 
 class TransactionsController extends ChangeNotifier {
   TransactionsController({
     required GetMovements getMovements,
+    required PdfDocumentService pdfDocumentService,
+    required PdfShareService pdfShareService,
     this.pageSize = 10,
-  }) : _getMovements = getMovements;
+  })  : _getMovements = getMovements,
+        _pdfDocumentService = pdfDocumentService,
+        _pdfShareService = pdfShareService;
 
   final GetMovements _getMovements;
+  final PdfDocumentService _pdfDocumentService;
+  final PdfShareService _pdfShareService;
   final int pageSize;
 
   final List<Transaction> _transactions = [];
@@ -19,6 +29,7 @@ class TransactionsController extends ChangeNotifier {
   bool _isLoadingNextPage = false;
   bool _hasMore = true;
   bool _isDisposed = false;
+  bool _isSharingReport = false;
   int _nextPage = 1;
   Future<void>? _requestInProgress;
 
@@ -28,6 +39,7 @@ class TransactionsController extends ChangeNotifier {
   bool get isInitialLoading => _isInitialLoading;
   bool get isLoadingNextPage => _isLoadingNextPage;
   bool get hasMore => _hasMore;
+  bool get isSharingReport => _isSharingReport;
 
   Future<void> loadInitial({bool force = false}) {
     if (!force && (_transactions.isNotEmpty || _isInitialLoading)) {
@@ -81,6 +93,43 @@ class TransactionsController extends ChangeNotifier {
     } finally {
       _isInitialLoading = false;
       _isLoadingNextPage = false;
+      _notify();
+    }
+  }
+
+  Future<bool> shareLoadedReport() async {
+    if (_isSharingReport || _transactions.isEmpty) return false;
+    _isSharingReport = true;
+    _errorMessage = null;
+    _notify();
+    try {
+      final rows = _transactions.map((transaction) {
+        final json = transaction.toJson();
+        final rawAmount = json['amount'];
+        final rawDescription = json['description'];
+        return PdfMovementRow(
+          amount: rawAmount is num ? rawAmount.toDouble() : null,
+          description:
+              rawDescription is String && rawDescription.trim().isNotEmpty
+                  ? rawDescription.trim()
+                  : null,
+        );
+      }).toList(growable: false);
+      final bytes = await _pdfDocumentService.createMovementReport(rows);
+      await _pdfShareService.share(
+        bytes: bytes,
+        fileName: 'valence-loaded-movements.pdf',
+        title: 'Valence loaded movements report',
+      );
+      return true;
+    } on DocumentException catch (error) {
+      _errorMessage = error.message;
+      return false;
+    } catch (_) {
+      _errorMessage = 'The movement report could not be shared.';
+      return false;
+    } finally {
+      _isSharingReport = false;
       _notify();
     }
   }

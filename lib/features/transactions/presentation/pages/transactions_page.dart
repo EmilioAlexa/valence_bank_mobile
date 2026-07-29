@@ -25,6 +25,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
     super.initState();
     _controller = TransactionsController(
       getMovements: GetMovements(AppDependencies.movementRepository),
+      pdfDocumentService: AppDependencies.pdfDocumentService,
+      pdfShareService: AppDependencies.pdfShareService,
     )..loadInitial();
   }
 
@@ -32,6 +34,16 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _shareReport() async {
+    final shared = await _controller.shareLoadedReport();
+    if (!mounted || shared) return;
+    AppSnackbar.show(
+      context,
+      message: _controller.errorMessage ?? 'The report could not be shared.',
+      type: SnackType.error,
+    );
   }
 
   @override
@@ -55,6 +67,26 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 style: AppTextStyles.bodyMedium,
               ),
               AppSpacing.gapL,
+              if (_controller.transactions.isNotEmpty) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        _controller.isSharingReport ? null : _shareReport,
+                    icon: _controller.isSharingReport
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.picture_as_pdf_rounded),
+                    label: Text(
+                      'Share report of ${_controller.transactions.length} '
+                      'loaded movement(s)',
+                    ),
+                  ),
+                ),
+                AppSpacing.gapM,
+              ],
               if (_controller.isInitialLoading)
                 const Center(child: CircularProgressIndicator())
               else if (_controller.errorMessage != null &&

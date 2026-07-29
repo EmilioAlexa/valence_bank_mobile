@@ -1,6 +1,7 @@
 import 'package:valence_mobile/features/profile/data/services/account_data_service.dart';
 import 'package:valence_mobile/features/profile/domain/models/account.dart';
 import 'package:valence_mobile/features/profile/domain/models/recipient_account.dart';
+import 'package:valence_mobile/features/profile/domain/models/profile_photo_file.dart';
 import 'package:valence_mobile/features/profile/domain/repositories/account_repository.dart';
 
 class ApiAccountRepository implements AccountRepository {
@@ -30,6 +31,12 @@ class ApiAccountRepository implements AccountRepository {
   @override
   Future<Account> updateName(String name) async {
     final json = await _dataService.updateName(name);
+    return Account.fromJson(json);
+  }
+
+  @override
+  Future<Account> updateProfilePhoto(ProfilePhotoFile photo) async {
+    final json = await _dataService.updateProfilePhoto(photo);
     return Account.fromJson(json);
   }
 }

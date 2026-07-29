@@ -7,6 +7,7 @@ import 'package:valence_mobile/features/profile/presentation/pages/profile_page.
 import 'package:valence_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:valence_mobile/features/transfer/presentation/pages/transfer_page.dart';
+import 'package:valence_mobile/features/withdrawal/presentation/pages/withdrawal_page.dart';
 
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -21,6 +22,7 @@ abstract final class AppRouter {
       SettingsPage.routeName => const SettingsPage(),
       TransactionsPage.routeName => const TransactionsPage(),
       TransferPage.routeName => const TransferPage(),
+      WithdrawalPage.routeName => const WithdrawalPage(),
       _ => null,
     };
 

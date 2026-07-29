@@ -14,6 +14,7 @@ import 'package:valence_mobile/features/profile/domain/use_cases/get_my_account.
 import 'package:valence_mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:valence_mobile/features/transfer/presentation/pages/transfer_page.dart';
+import 'package:valence_mobile/features/withdrawal/presentation/pages/withdrawal_page.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -33,6 +34,11 @@ class _DashboardPageState extends State<DashboardPage> {
       icon: Icons.add_card_rounded,
       label: 'Deposit',
       routeName: DepositPage.routeName,
+    ),
+    (
+      icon: Icons.remove_circle_outline_rounded,
+      label: 'Withdraw',
+      routeName: WithdrawalPage.routeName,
     ),
     (
       icon: Icons.receipt_long_rounded,

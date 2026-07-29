@@ -1,5 +1,6 @@
 import 'package:valence_mobile/core/constants/api_routes.dart';
 import 'package:valence_mobile/core/services/api_service.dart';
+import 'package:valence_mobile/features/profile/domain/models/profile_photo_file.dart';
 
 class AccountDataService {
   const AccountDataService({required ApiService apiService})
@@ -31,6 +32,16 @@ class AccountDataService {
     return _apiService.patch(
       ApiRoutes.myAccount,
       body: {'name': name},
+    );
+  }
+
+  Future<Map<String, dynamic>> updateProfilePhoto(ProfilePhotoFile photo) {
+    return _apiService.patchMultipart(
+      ApiRoutes.myAccount,
+      fileField: 'profilePhoto',
+      fileBytes: photo.bytes,
+      fileName: photo.fileName,
+      mediaType: photo.mediaType,
     );
   }
 }

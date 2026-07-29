@@ -1,23 +1,34 @@
 import 'package:flutter/foundation.dart';
 import 'package:valence_mobile/core/exceptions/api_exception.dart';
 import 'package:valence_mobile/features/profile/domain/models/account.dart';
+import 'package:valence_mobile/features/profile/domain/models/profile_photo_file.dart';
+import 'package:valence_mobile/features/profile/domain/models/profile_photo_source.dart';
+import 'package:valence_mobile/features/profile/data/services/profile_photo_picker_service.dart';
 import 'package:valence_mobile/features/profile/domain/use_cases/get_my_account.dart';
 import 'package:valence_mobile/features/profile/domain/use_cases/update_account_name.dart';
+import 'package:valence_mobile/features/profile/domain/use_cases/update_profile_photo.dart';
 
 class ProfileController extends ChangeNotifier {
   ProfileController({
     required GetMyAccount getMyAccount,
     required UpdateAccountName updateAccountName,
+    required UpdateProfilePhoto updateProfilePhoto,
+    required ProfilePhotoPickerService profilePhotoPickerService,
   })  : _getMyAccount = getMyAccount,
-        _updateAccountName = updateAccountName;
+        _updateAccountName = updateAccountName,
+        _updateProfilePhoto = updateProfilePhoto,
+        _profilePhotoPickerService = profilePhotoPickerService;
 
   final GetMyAccount _getMyAccount;
   final UpdateAccountName _updateAccountName;
+  final UpdateProfilePhoto _updateProfilePhoto;
+  final ProfilePhotoPickerService _profilePhotoPickerService;
 
   Account? _account;
   String? _errorMessage;
   bool _isLoading = false;
   bool _isSaving = false;
+  bool _isUploadingPhoto = false;
   bool _isDisposed = false;
   Future<void>? _loadInProgress;
 
@@ -25,6 +36,18 @@ class ProfileController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
+  bool get isUploadingPhoto => _isUploadingPhoto;
+
+  Future<void> initialize() async {
+    await load();
+    if (_isDisposed) return;
+    try {
+      final recovered = await _profilePhotoPickerService.recoverLostImage();
+      if (recovered != null) await _uploadPhoto(recovered);
+    } catch (_) {
+      // A failed recovery must not prevent the profile from loading.
+    }
+  }
 
   Future<void> load({bool force = false}) {
     if (!force && _account != null) return Future<void>.value();
@@ -77,6 +100,44 @@ class ProfileController extends ChangeNotifier {
       return false;
     } finally {
       _isSaving = false;
+      _notify();
+    }
+  }
+
+  Future<bool> pickAndUploadPhoto(ProfilePhotoSource source) async {
+    if (_isUploadingPhoto) return false;
+    _errorMessage = null;
+    try {
+      final photo = await _profilePhotoPickerService.pick(source);
+      if (photo == null) return false;
+      return _uploadPhoto(photo);
+    } on FormatException catch (error) {
+      _errorMessage = error.message;
+      _notify();
+      return false;
+    } catch (_) {
+      _errorMessage = 'The profile photo could not be selected.';
+      _notify();
+      return false;
+    }
+  }
+
+  Future<bool> _uploadPhoto(ProfilePhotoFile photo) async {
+    if (_isUploadingPhoto) return false;
+    _isUploadingPhoto = true;
+    _errorMessage = null;
+    _notify();
+    try {
+      _account = await _updateProfilePhoto(photo);
+      return true;
+    } on ApiException catch (error) {
+      _errorMessage = _messageFor(error);
+      return false;
+    } catch (_) {
+      _errorMessage = 'The profile photo could not be uploaded.';
+      return false;
+    } finally {
+      _isUploadingPhoto = false;
       _notify();
     }
   }

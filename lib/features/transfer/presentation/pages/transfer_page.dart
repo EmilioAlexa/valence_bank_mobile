@@ -35,6 +35,9 @@ class _TransferPageState extends State<TransferPage> {
       createTransfer: CreateTransfer(AppDependencies.transferRepository),
       getMyAccount: GetMyAccount(AppDependencies.accountRepository),
       getMovements: GetMovements(AppDependencies.movementRepository),
+      localAuthenticationService: AppDependencies.localAuthenticationService,
+      pdfDocumentService: AppDependencies.pdfDocumentService,
+      pdfShareService: AppDependencies.pdfShareService,
     );
   }
 
@@ -99,6 +102,16 @@ class _TransferPageState extends State<TransferPage> {
       _amountController.clear();
       _descriptionController.clear();
     }
+  }
+
+  Future<void> _shareReceipt() async {
+    final shared = await _controller.shareReceipt();
+    if (!mounted || shared) return;
+    AppSnackbar.show(
+      context,
+      message: _controller.errorMessage ?? 'The receipt could not be shared.',
+      type: SnackType.error,
+    );
   }
 
   Future<bool> _confirmTransfer({
@@ -350,6 +363,8 @@ class _TransferPageState extends State<TransferPage> {
                           message: _controller.response!.message,
                           transactionId:
                               _controller.response!.data.transactionId,
+                          isSharing: _controller.isSharing,
+                          onShare: _shareReceipt,
                         ),
                       ],
                     ],
@@ -388,10 +403,14 @@ class _TransferReceipt extends StatelessWidget {
   const _TransferReceipt({
     required this.message,
     required this.transactionId,
+    required this.isSharing,
+    required this.onShare,
   });
 
   final String message;
   final String transactionId;
+  final bool isSharing;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -425,6 +444,20 @@ class _TransferReceipt extends StatelessWidget {
             SelectableText(
               transactionId,
               style: AppTextStyles.bodySmall,
+            ),
+            AppSpacing.gapM,
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: isSharing ? null : onShare,
+                icon: isSharing
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.share_rounded),
+                label: const Text('Share receipt'),
+              ),
             ),
           ],
         ),

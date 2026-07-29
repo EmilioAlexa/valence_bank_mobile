@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:valence_mobile/core/constants/environment_constants.dart';
 import 'package:valence_mobile/core/exceptions/api_exception.dart';
 import 'package:valence_mobile/core/extensions/http_response_extensions.dart';
@@ -71,6 +72,36 @@ class ApiService {
         headers: headers,
         body: encodedBody,
       ),
+      authenticated: authenticated,
+    );
+    return response.requireJsonObject();
+  }
+
+  Future<Map<String, dynamic>> patchMultipart(
+    String path, {
+    Map<String, String> fields = const {},
+    required String fileField,
+    required List<int> fileBytes,
+    required String fileName,
+    required String mediaType,
+    bool authenticated = true,
+  }) async {
+    final response = await _send(
+      (headers) async {
+        final request = http.MultipartRequest('PATCH', _uri(path))
+          ..headers.addAll(headers)
+          ..fields.addAll(fields)
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              fileField,
+              fileBytes,
+              filename: fileName,
+              contentType: MediaType.parse(mediaType),
+            ),
+          );
+        request.headers.remove('Content-Type');
+        return http.Response.fromStream(await _client.send(request));
+      },
       authenticated: authenticated,
     );
     return response.requireJsonObject();

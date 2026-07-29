@@ -4,6 +4,7 @@
          *release* manifest (used by an installed APK on a test/admin device)
          needs it explicitly or every network request will silently fail. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application
         android:label="valence_mobile"
         android:name="${applicationName}"
