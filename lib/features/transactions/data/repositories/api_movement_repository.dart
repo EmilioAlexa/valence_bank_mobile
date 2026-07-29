@@ -5,8 +5,8 @@ import 'package:valence_mobile/features/transactions/domain/models/transaction.d
 import 'package:valence_mobile/features/transactions/domain/repositories/movement_repository.dart';
 
 class ApiMovementRepository implements MovementRepository {
-  ApiMovementRepository({ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+  ApiMovementRepository({required ApiService apiService})
+      : _apiService = apiService;
 
   final ApiService _apiService;
 

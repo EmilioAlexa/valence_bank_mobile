@@ -4,8 +4,8 @@ import 'package:valence_mobile/features/dashboard/domain/models/bank_card.dart';
 import 'package:valence_mobile/features/dashboard/domain/repositories/card_repository.dart';
 
 class ApiCardRepository implements CardRepository {
-  ApiCardRepository({ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+  ApiCardRepository({required ApiService apiService})
+      : _apiService = apiService;
 
   final ApiService _apiService;
 

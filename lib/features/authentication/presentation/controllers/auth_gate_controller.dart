@@ -17,12 +17,11 @@ class AuthGateController extends ChangeNotifier {
   bool get isResolving => _isResolving;
   bool get isAuthenticated => _isAuthenticated;
 
-  void initialize() {
+  Future<void> initialize() async {
+    final restored = await _repository.restoreSession();
+    if (_isDisposed) return;
     _subscription = _repository.authenticationChanges.listen(_updateSession);
-    Future<void>.delayed(Duration.zero, () {
-      if (_isDisposed || !_isResolving) return;
-      _updateSession(_repository.isAuthenticated);
-    });
+    _updateSession(restored);
   }
 
   void _updateSession(bool isAuthenticated) {

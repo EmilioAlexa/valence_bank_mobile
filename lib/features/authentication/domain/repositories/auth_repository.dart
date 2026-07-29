@@ -6,6 +6,8 @@ abstract interface class AuthRepository implements Repository {
 
   Stream<bool> get authenticationChanges;
 
+  Future<bool> restoreSession();
+
   Future<GoogleSignInStatus> signInWithGoogle();
 
   Future<void> signOut();

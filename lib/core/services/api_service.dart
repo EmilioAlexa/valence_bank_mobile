@@ -1,23 +1,30 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:valence_mobile/core/constants/environment_constants.dart';
 import 'package:valence_mobile/core/exceptions/api_exception.dart';
 import 'package:valence_mobile/core/extensions/http_response_extensions.dart';
+import 'package:valence_mobile/core/services/access_token_provider.dart';
 
 class ApiService {
-  ApiService({http.Client? client}) : _client = client ?? http.Client();
+  ApiService({
+    required AccessTokenProvider tokenProvider,
+    http.Client? client,
+  })  : _tokenProvider = tokenProvider,
+        _client = client ?? http.Client();
 
+  final AccessTokenProvider _tokenProvider;
   final http.Client _client;
 
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? queryParameters,
+    bool authenticated = true,
   }) async {
-    final response = await _client.get(
-      _uri(path, queryParameters),
-      headers: _headers(),
+    final uri = _uri(path, queryParameters);
+    final response = await _send(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
     );
     return response.requireJsonObject();
   }
@@ -25,10 +32,12 @@ class ApiService {
   Future<List<dynamic>> getList(
     String path, {
     Map<String, dynamic>? queryParameters,
+    bool authenticated = true,
   }) async {
-    final response = await _client.get(
-      _uri(path, queryParameters),
-      headers: _headers(),
+    final uri = _uri(path, queryParameters);
+    final response = await _send(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
     );
     return response.requireJsonList();
   }
@@ -36,11 +45,16 @@ class ApiService {
   Future<Map<String, dynamic>> post(
     String path, {
     Map<String, dynamic>? body,
+    bool authenticated = true,
   }) async {
-    final response = await _client.post(
-      _uri(path),
-      headers: _headers(),
-      body: body == null ? null : jsonEncode(body),
+    final encodedBody = body == null ? null : jsonEncode(body);
+    final response = await _send(
+      (headers) => _client.post(
+        _uri(path),
+        headers: headers,
+        body: encodedBody,
+      ),
+      authenticated: authenticated,
     );
     return response.requireJsonObject();
   }
@@ -48,13 +62,53 @@ class ApiService {
   Future<Map<String, dynamic>> patch(
     String path, {
     Map<String, dynamic>? body,
+    bool authenticated = true,
   }) async {
-    final response = await _client.patch(
-      _uri(path),
-      headers: _headers(),
-      body: body == null ? null : jsonEncode(body),
+    final encodedBody = body == null ? null : jsonEncode(body);
+    final response = await _send(
+      (headers) => _client.patch(
+        _uri(path),
+        headers: headers,
+        body: encodedBody,
+      ),
+      authenticated: authenticated,
     );
     return response.requireJsonObject();
+  }
+
+  Future<http.Response> _send(
+    Future<http.Response> Function(Map<String, String> headers) request, {
+    required bool authenticated,
+  }) async {
+    var response = await request(
+      await _headers(authenticated: authenticated),
+    );
+
+    if (authenticated && response.statusCode == 401) {
+      response = await request(
+        await _headers(
+          authenticated: true,
+          forceRefresh: true,
+        ),
+      );
+    }
+    return response;
+  }
+
+  Future<Map<String, String>> _headers({
+    required bool authenticated,
+    bool forceRefresh = false,
+  }) async {
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+    };
+    if (authenticated) {
+      final token = await _tokenProvider.getAccessToken(
+        forceRefresh: forceRefresh,
+      );
+      headers['Authorization'] = 'Bearer $token';
+    }
+    return headers;
   }
 
   Uri _uri(String path, [Map<String, dynamic>? queryParameters]) {
@@ -69,14 +123,6 @@ class ApiService {
         (key, value) => MapEntry(key, value.toString()),
       ),
     );
-  }
-
-  Map<String, String> _headers() {
-    final accessToken = Supabase.instance.client.auth.currentSession?.accessToken;
-    return {
-      'Content-Type': 'application/json',
-      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
-    };
   }
 
   void dispose() => _client.close();

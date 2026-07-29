@@ -1,5 +1,7 @@
 import 'package:valence_mobile/core/services/api_service.dart';
 import 'package:valence_mobile/features/authentication/data/repositories/auth_repository_impl.dart';
+import 'package:valence_mobile/features/authentication/data/services/auth_service.dart';
+import 'package:valence_mobile/features/authentication/data/services/supabase_session_manager.dart';
 import 'package:valence_mobile/features/authentication/domain/repositories/auth_repository.dart';
 import 'package:valence_mobile/features/dashboard/data/repositories/api_card_repository.dart';
 import 'package:valence_mobile/features/dashboard/domain/repositories/card_repository.dart';
@@ -12,9 +14,15 @@ import 'package:valence_mobile/features/transfer/data/repositories/api_transfer_
 import 'package:valence_mobile/features/transfer/domain/repositories/transfer_repository.dart';
 
 abstract final class AppDependencies {
-  static final ApiService apiService = ApiService();
+  static final SupabaseSessionManager sessionManager =
+      SupabaseSessionManager();
+  static final ApiService apiService = ApiService(
+    tokenProvider: sessionManager,
+  );
 
-  static final AuthRepository authRepository = AuthRepositoryImpl();
+  static final AuthRepository authRepository = AuthRepositoryImpl(
+    service: AuthService(sessionManager: sessionManager),
+  );
   static final AccountRepository accountRepository =
       ApiAccountRepository(apiService: apiService);
   static final CardRepository cardRepository =

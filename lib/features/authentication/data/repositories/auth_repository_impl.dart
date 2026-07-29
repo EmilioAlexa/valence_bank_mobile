@@ -9,12 +9,17 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthService _service;
 
   @override
-  bool get isAuthenticated => _service.currentSession != null;
+  bool get isAuthenticated => _service.hasValidSession;
 
   @override
   Stream<bool> get authenticationChanges {
-    return _service.authStateChanges.map((state) => state.session != null);
+    return _service.authStateChanges.map(
+      (state) => state.session != null && !state.session!.isExpired,
+    );
   }
+
+  @override
+  Future<bool> restoreSession() => _service.restoreSession();
 
   @override
   Future<GoogleSignInStatus> signInWithGoogle() {

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:valence_mobile/core/constants/environment_constants.dart';
+import 'package:valence_mobile/features/authentication/data/services/supabase_session_manager.dart';
 import 'package:valence_mobile/features/authentication/domain/exceptions/auth_sign_in_exception.dart';
 import 'package:valence_mobile/features/authentication/domain/models/auth_status.dart';
 
@@ -13,15 +14,22 @@ class AuthService {
   AuthService({
     SupabaseClient? client,
     GoogleSignIn? googleSignIn,
+    SupabaseSessionManager? sessionManager,
   })  : _client = client ?? Supabase.instance.client,
+        _sessionManager = sessionManager ?? SupabaseSessionManager(client: client),
         _googleSignIn = googleSignIn ?? _createGoogleSignIn();
 
   final SupabaseClient _client;
+  final SupabaseSessionManager _sessionManager;
   final GoogleSignIn _googleSignIn;
 
-  Session? get currentSession => _client.auth.currentSession;
+  Session? get currentSession => _sessionManager.currentSession;
 
-  Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
+  Stream<AuthState> get authStateChanges => _sessionManager.authStateChanges;
+
+  bool get hasValidSession => _sessionManager.hasValidSession;
+
+  Future<bool> restoreSession() => _sessionManager.restoreSession();
 
   Future<GoogleSignInStatus> signInWithGoogle() async {
     try {
@@ -30,8 +38,10 @@ class AuthService {
 
       final googleAuth = await googleUser.authentication;
       final idToken = googleAuth.idToken;
-      final accessToken = googleAuth.accessToken;
-      if (idToken == null || idToken.isEmpty || accessToken == null) {
+      final googleAccessToken = googleAuth.accessToken;
+      if (idToken == null ||
+          idToken.isEmpty ||
+          googleAccessToken == null) {
         throw const AuthSignInException(
           'Google no devolvió las credenciales necesarias. Inténtalo de nuevo.',
         );
@@ -40,7 +50,7 @@ class AuthService {
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: idToken,
-        accessToken: accessToken,
+        accessToken: googleAccessToken,
       );
       return GoogleSignInStatus.authenticated;
     } on AuthSignInException {

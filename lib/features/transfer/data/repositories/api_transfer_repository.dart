@@ -5,8 +5,8 @@ import 'package:valence_mobile/features/transfer/domain/models/transfer_response
 import 'package:valence_mobile/features/transfer/domain/repositories/transfer_repository.dart';
 
 class ApiTransferRepository implements TransferRepository {
-  ApiTransferRepository({ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+  ApiTransferRepository({required ApiService apiService})
+      : _apiService = apiService;
 
   final ApiService _apiService;
 

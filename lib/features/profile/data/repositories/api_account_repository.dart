@@ -5,8 +5,8 @@ import 'package:valence_mobile/features/profile/domain/models/recipient_account.
 import 'package:valence_mobile/features/profile/domain/repositories/account_repository.dart';
 
 class ApiAccountRepository implements AccountRepository {
-  ApiAccountRepository({ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+  ApiAccountRepository({required ApiService apiService})
+      : _apiService = apiService;
 
   final ApiService _apiService;
 
