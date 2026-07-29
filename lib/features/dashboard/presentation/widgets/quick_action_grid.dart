@@ -31,9 +31,7 @@ class QuickActionGrid extends StatelessWidget {
           ),
           showShadow: false,
           color: AppColors.surface,
-          onTap: action.routeName == null
-              ? null
-              : () => Navigator.of(context).pushNamed(action.routeName!),
+          onTap: () => Navigator.of(context).pushNamed(action.routeName),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

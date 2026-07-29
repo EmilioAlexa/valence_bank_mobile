@@ -16,9 +16,7 @@ enum DeviceType { mobile, tablet, desktop }
 
 /// Static helpers for responsive layout decisions.
 ///
-/// Prefer [Responsive.of] inside `build()` methods (uses [MediaQuery])
-/// and reach for [ResponsiveBuilder] when a widget tree itself must
-/// branch by available width (uses [LayoutBuilder]).
+/// Prefer [Responsive.of] inside `build()` methods (uses [MediaQuery]).
 class Responsive {
   Responsive._();
 
@@ -70,39 +68,6 @@ class Responsive {
       case DeviceType.desktop:
         return 960;
     }
-  }
-}
-
-/// Branches a widget tree by [LayoutBuilder] width — use this when the
-/// *structure* of the layout itself needs to change (e.g. a single
-/// column on mobile becoming two columns on tablet), as opposed to
-/// just tweaking padding or font size.
-class ResponsiveBuilder extends StatelessWidget {
-  const ResponsiveBuilder({
-    super.key,
-    required this.mobile,
-    this.tablet,
-    this.desktop,
-  });
-
-  final WidgetBuilder mobile;
-  final WidgetBuilder? tablet;
-  final WidgetBuilder? desktop;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        if (width >= Breakpoints.tablet) {
-          return (desktop ?? tablet ?? mobile)(context);
-        }
-        if (width >= Breakpoints.mobile) {
-          return (tablet ?? mobile)(context);
-        }
-        return mobile(context);
-      },
-    );
   }
 }
 

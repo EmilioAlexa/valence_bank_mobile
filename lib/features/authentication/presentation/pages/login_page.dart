@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:valence_mobile/core/constants/theme/theme.dart';
 import 'package:valence_mobile/core/widgets/dialogs/app_snackbar.dart';
@@ -16,26 +15,6 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _authService = AuthService();
   bool _isLoading = false;
-
-  late TapGestureRecognizer _signUpTapRecognizer;
-
-  @override
-  void initState() {
-    super.initState();
-    // Gestor de eventos para hacer clic en el texto "Sign Up"
-    _signUpTapRecognizer = TapGestureRecognizer()
-      ..onTap = () {
-        if (!_isLoading) {
-          _signInWithGoogle();
-        }
-      };
-  }
-
-  @override
-  void dispose() {
-    _signUpTapRecognizer.dispose();
-    super.dispose();
-  }
 
   Future<void> _signInWithGoogle() async {
     setState(() => _isLoading = true);
@@ -150,10 +129,9 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppColors.white,
                       ),
                       children: [
-                        const TextSpan(text: "Don't have an account?  "),
+                        const TextSpan(text: 'Authentication is managed by '),
                         TextSpan(
-                          text: 'Sign Up',
-                          recognizer: _signUpTapRecognizer, // Asigna la acción del toque
+                          text: 'Google',
                           style: AppTextStyles.bodySmall.copyWith(
                             color: AppColors.success,
                             fontWeight: FontWeight.w700,

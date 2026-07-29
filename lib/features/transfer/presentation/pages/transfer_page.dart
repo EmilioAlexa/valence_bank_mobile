@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:valence_mobile/core/constants/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
-import 'package:valence_mobile/features/transfer/presentation/pages/confirm_transfer_page.dart';
 
 class TransferPage extends StatelessWidget {
   const TransferPage({super.key});
@@ -20,7 +19,7 @@ class TransferPage extends StatelessWidget {
             Text('Send money', style: AppTextStyles.headlineMedium),
             const SizedBox(height: 6),
             Text(
-              'Prepare a secure transfer from your Valence account.',
+              'Enter the information required for a bank transfer.',
               style: AppTextStyles.bodyMedium,
             ),
             AppSpacing.gapL,
@@ -28,17 +27,10 @@ class TransferPage extends StatelessWidget {
               child: Column(
                 children: [
                   const AppTextField(
-                    label: 'Destination Account',
-                    hintText: 'Enter account number',
+                    label: 'Destination CLABE or card number',
+                    hintText: 'Enter CLABE or card number',
                     prefixIcon: Icons.account_balance_rounded,
                     keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  AppSpacing.gapM,
-                  const AppTextField(
-                    label: 'Recipient',
-                    hintText: 'Recipient full name',
-                    prefixIcon: Icons.person_rounded,
                     textInputAction: TextInputAction.next,
                   ),
                   AppSpacing.gapM,
@@ -53,27 +45,14 @@ class TransferPage extends StatelessWidget {
                   ),
                   AppSpacing.gapM,
                   const AppTextField(
-                    label: 'Concept',
-                    hintText: 'What is this transfer for?',
+                    label: 'Description',
+                    hintText: 'Optional transfer description',
                     prefixIcon: Icons.notes_rounded,
                     maxLines: 3,
                     textInputAction: TextInputAction.done,
                   ),
                 ],
               ),
-            ),
-            AppSpacing.gapL,
-            PrimaryButton(
-              label: 'Continue',
-              icon: Icons.arrow_forward_rounded,
-              gradient: AppColors.primaryGradient,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ConfirmTransferPage(),
-                  ),
-                );
-              },
             ),
             AppSpacing.gapXl,
           ],
