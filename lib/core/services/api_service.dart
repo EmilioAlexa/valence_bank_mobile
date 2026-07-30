@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:valence_mobile/core/constants/environment_constants.dart';
@@ -11,11 +12,14 @@ class ApiService {
   ApiService({
     required AccessTokenProvider tokenProvider,
     http.Client? client,
+    String? baseUrl,
   })  : _tokenProvider = tokenProvider,
-        _client = client ?? http.Client();
+        _client = client ?? http.Client(),
+        _baseUrl = baseUrl;
 
   final AccessTokenProvider _tokenProvider;
   final http.Client _client;
+  final String? _baseUrl;
 
   Future<Map<String, dynamic>> get(
     String path, {
@@ -26,6 +30,8 @@ class ApiService {
     final response = await _send(
       (headers) => _client.get(uri, headers: headers),
       authenticated: authenticated,
+      method: 'GET',
+      path: path,
     );
     return response.requireJsonObject();
   }
@@ -39,6 +45,8 @@ class ApiService {
     final response = await _send(
       (headers) => _client.get(uri, headers: headers),
       authenticated: authenticated,
+      method: 'GET',
+      path: path,
     );
     return response.requireJsonList();
   }
@@ -56,6 +64,8 @@ class ApiService {
         body: encodedBody,
       ),
       authenticated: authenticated,
+      method: 'POST',
+      path: path,
     );
     return response.requireJsonObject();
   }
@@ -73,6 +83,8 @@ class ApiService {
         body: encodedBody,
       ),
       authenticated: authenticated,
+      method: 'PATCH',
+      path: path,
     );
     return response.requireJsonObject();
   }
@@ -103,6 +115,8 @@ class ApiService {
         return http.Response.fromStream(await _client.send(request));
       },
       authenticated: authenticated,
+      method: 'PATCH',
+      path: path,
     );
     return response.requireJsonObject();
   }
@@ -110,20 +124,60 @@ class ApiService {
   Future<http.Response> _send(
     Future<http.Response> Function(Map<String, String> headers) request, {
     required bool authenticated,
+    required String method,
+    required String path,
   }) async {
-    var response = await request(
-      await _headers(authenticated: authenticated),
+    var headers = await _headers(authenticated: authenticated);
+    var response = await request(headers);
+    _debugLogResponse(
+      method: method,
+      path: path,
+      response: response,
+      hasAuthorization: headers.containsKey('Authorization'),
     );
 
     if (authenticated && response.statusCode == 401) {
-      response = await request(
-        await _headers(
-          authenticated: true,
-          forceRefresh: true,
-        ),
+      headers = await _headers(
+        authenticated: true,
+        forceRefresh: true,
+      );
+      response = await request(headers);
+      _debugLogResponse(
+        method: method,
+        path: path,
+        response: response,
+        hasAuthorization: headers.containsKey('Authorization'),
+        isRetry: true,
       );
     }
     return response;
+  }
+
+  void _debugLogResponse({
+    required String method,
+    required String path,
+    required http.Response response,
+    required bool hasAuthorization,
+    bool isRetry = false,
+  }) {
+    if (!kDebugMode) return;
+    String? backendMessage;
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) {
+          final error = decoded['error'];
+          if (error is String) backendMessage = error;
+        }
+      } on FormatException {
+        backendMessage = 'Non-JSON error response';
+      }
+    }
+    debugPrint(
+      '[ApiService] $method $path status=${response.statusCode} '
+      'authorization=$hasAuthorization retry=$isRetry'
+      '${backendMessage == null ? '' : ' message=$backendMessage'}',
+    );
   }
 
   Future<Map<String, String>> _headers({
@@ -143,7 +197,7 @@ class ApiService {
   }
 
   Uri _uri(String path, [Map<String, dynamic>? queryParameters]) {
-    final baseUrl = EnvironmentConstants.apiBaseUrl;
+    final baseUrl = _baseUrl ?? EnvironmentConstants.apiBaseUrl;
     if (baseUrl.isEmpty) {
       throw const ApiException(message: 'API_BASE_URL is not configured.');
     }

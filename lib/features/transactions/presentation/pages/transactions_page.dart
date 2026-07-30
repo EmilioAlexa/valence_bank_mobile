@@ -9,9 +9,15 @@ import 'package:valence_mobile/features/transactions/presentation/controllers/tr
 import 'package:valence_mobile/features/transactions/presentation/models/transaction_view_data.dart';
 
 class TransactionsPage extends StatefulWidget {
-  const TransactionsPage({super.key});
+  const TransactionsPage({
+    super.key,
+    this.embedded = false,
+    this.controller,
+  });
 
   static const routeName = '/transactions';
+  final bool embedded;
+  final TransactionsController? controller;
 
   @override
   State<TransactionsPage> createState() => _TransactionsPageState();
@@ -19,20 +25,28 @@ class TransactionsPage extends StatefulWidget {
 
 class _TransactionsPageState extends State<TransactionsPage> {
   late final TransactionsController _controller;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _controller = TransactionsController(
-      getMovements: GetMovements(AppDependencies.movementRepository),
-      pdfDocumentService: AppDependencies.pdfDocumentService,
-      pdfShareService: AppDependencies.pdfShareService,
-    )..loadInitial();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ??
+        TransactionsController(
+          getMovements: GetMovements(AppDependencies.movementRepository),
+          pdfDocumentService: AppDependencies.pdfDocumentService,
+          pdfShareService: AppDependencies.pdfShareService,
+        );
+    if (_ownsController) {
+      _controller.loadInitial();
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ownsController) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -48,89 +62,92 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return ResponsivePage(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const ValenceAppBar(
-                title: 'Transactions',
-                showBackButton: false,
-              ),
-              AppSpacing.gapM,
-              Text('Activity', style: AppTextStyles.headlineMedium),
-              const SizedBox(height: 6),
-              Text(
-                'A clear view of every account movement.',
-                style: AppTextStyles.bodyMedium,
-              ),
-              AppSpacing.gapL,
-              if (_controller.transactions.isNotEmpty) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed:
-                        _controller.isSharingReport ? null : _shareReport,
-                    icon: _controller.isSharingReport
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.picture_as_pdf_rounded),
-                    label: Text(
-                      'Share report of ${_controller.transactions.length} '
-                      'loaded movement(s)',
-                    ),
-                  ),
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return ResponsivePage(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ValenceAppBar(
+                  title: 'Transactions',
+                  showBackButton: !widget.embedded,
                 ),
                 AppSpacing.gapM,
-              ],
-              if (_controller.isInitialLoading)
-                const Center(child: CircularProgressIndicator())
-              else if (_controller.errorMessage != null &&
-                  _controller.transactions.isEmpty)
-                _TransactionsError(
-                  message: _controller.errorMessage!,
-                  onRetry: () => _controller.loadInitial(force: true),
-                )
-              else if (_controller.transactions.isEmpty)
-                const _EmptyTransactions()
-              else ...[
-                for (final transaction in _controller.transactions) ...[
-                  _TransactionCard(transaction: transaction),
-                  AppSpacing.gapM,
-                ],
-                if (_controller.errorMessage != null)
-                  Text(
-                    _controller.errorMessage!,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.error,
-                    ),
-                  ),
-                if (_controller.hasMore)
-                  Center(
-                    child: FilledButton(
-                      onPressed: _controller.isLoadingNextPage
-                          ? null
-                          : _controller.loadNextPage,
-                      child: _controller.isLoadingNextPage
+                Text('Activity', style: AppTextStyles.headlineMedium),
+                const SizedBox(height: 6),
+                Text(
+                  'A clear view of every account movement.',
+                  style: AppTextStyles.bodyMedium,
+                ),
+                AppSpacing.gapL,
+                if (_controller.transactions.isNotEmpty) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          _controller.isSharingReport ? null : _shareReport,
+                      icon: _controller.isSharingReport
                           ? const SizedBox.square(
                               dimension: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Load more'),
+                          : const Icon(Icons.picture_as_pdf_rounded),
+                      label: Text(
+                        'Share report of ${_controller.transactions.length} '
+                        'loaded movement(s)',
+                      ),
                     ),
                   ),
+                  AppSpacing.gapM,
+                ],
+                if (_controller.isInitialLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (_controller.errorMessage != null &&
+                    _controller.transactions.isEmpty)
+                  _TransactionsError(
+                    message: _controller.errorMessage!,
+                    onRetry: () => _controller.loadInitial(force: true),
+                  )
+                else if (_controller.transactions.isEmpty)
+                  const _EmptyTransactions()
+                else ...[
+                  for (final transaction in _controller.transactions) ...[
+                    _TransactionCard(transaction: transaction),
+                    AppSpacing.gapM,
+                  ],
+                  if (_controller.errorMessage != null)
+                    Text(
+                      _controller.errorMessage!,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.error,
+                      ),
+                    ),
+                  if (_controller.hasMore)
+                    Center(
+                      child: FilledButton(
+                        onPressed: _controller.isLoadingNextPage
+                            ? null
+                            : _controller.loadNextPage,
+                        child: _controller.isLoadingNextPage
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Load more'),
+                      ),
+                    ),
+                ],
+                AppSpacing.gapXl,
               ],
-              AppSpacing.gapXl,
-            ],
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -17,7 +17,7 @@ class _DashboardShellState extends State<DashboardShell> {
 
   static const _pages = [
     DashboardPage(),
-    TransactionsPage(),
+    TransactionsPage(embedded: true),
     BranchesPage(),
     ProfilePage(),
   ];

@@ -4,12 +4,14 @@ import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
+import 'package:valence_mobile/features/dashboard/domain/models/bank_card.dart';
 import 'package:valence_mobile/features/dashboard/domain/use_cases/get_my_card.dart';
 import 'package:valence_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:valence_mobile/features/dashboard/presentation/widgets/quick_action_grid.dart';
 import 'package:valence_mobile/features/dashboard/presentation/widgets/section_header.dart';
 import 'package:valence_mobile/features/deposit/presentation/pages/deposit_page.dart';
 import 'package:valence_mobile/features/maps/presentation/pages/branches_page.dart';
+import 'package:valence_mobile/features/profile/domain/models/account.dart';
 import 'package:valence_mobile/features/profile/domain/use_cases/get_my_account.dart';
 import 'package:valence_mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
@@ -17,7 +19,9 @@ import 'package:valence_mobile/features/transfer/presentation/pages/transfer_pag
 import 'package:valence_mobile/features/withdrawal/presentation/pages/withdrawal_page.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, this.controller});
+
+  final DashboardController? controller;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -58,19 +62,27 @@ class _DashboardPageState extends State<DashboardPage> {
   ];
 
   late final DashboardController _controller;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _controller = DashboardController(
-      getMyAccount: GetMyAccount(AppDependencies.accountRepository),
-      getMyCard: GetMyCard(AppDependencies.cardRepository),
-    )..load();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ??
+        DashboardController(
+          getMyAccount: GetMyAccount(AppDependencies.accountRepository),
+          getMyCard: GetMyCard(AppDependencies.cardRepository),
+        );
+    if (_ownsController) {
+      _controller.load();
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ownsController) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -85,21 +97,9 @@ class _DashboardPageState extends State<DashboardPage> {
             children: [
               const ValenceAppBar(title: 'Home', showBackButton: false),
               AppSpacing.gapM,
-              if (_controller.isLoading)
-                const _LoadingSummary()
-              else if (_controller.errorMessage != null)
-                _ErrorCard(
-                  message: _controller.errorMessage!,
-                  onRetry: () => _controller.load(force: true),
-                )
-              else if (_controller.account != null && _controller.card != null)
-                _AccountSummary(
-                  name: _controller.account!.name,
-                  balance: _controller.account!.balance,
-                  clabe: _controller.account!.clabe,
-                  cardNumber: _controller.card!.cardNumber,
-                  expiryDate: _controller.card!.expiryDate,
-                ),
+              _AccountSection(controller: _controller),
+              AppSpacing.gapM,
+              _CardSection(controller: _controller),
               AppSpacing.gapL,
               const SectionHeader(title: 'Quick Actions'),
               AppSpacing.gapM,
@@ -113,18 +113,82 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 }
 
-class _LoadingSummary extends StatelessWidget {
-  const _LoadingSummary();
+class _AccountSection extends StatelessWidget {
+  const _AccountSection({required this.controller});
+
+  final DashboardController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (controller.isAccountLoading && controller.account == null) {
+      return const _LoadingCard(label: 'Loading account information');
+    }
+    final error = controller.accountErrorMessage;
+    if (error != null && controller.account == null) {
+      return _ErrorCard(
+        message: error,
+        onRetry: () => controller.loadAccount(force: true),
+      );
+    }
+    final account = controller.account;
+    if (account == null) {
+      return _ErrorCard(
+        message: 'No account information is available.',
+        onRetry: () => controller.loadAccount(force: true),
+      );
+    }
+    return _AccountHeader(account: account);
+  }
+}
+
+class _CardSection extends StatelessWidget {
+  const _CardSection({required this.controller});
+
+  final DashboardController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (controller.isCardLoading && controller.card == null) {
+      return const _LoadingCard(label: 'Loading card information');
+    }
+    if (controller.hasNoCard) {
+      return const AppCard(
+        child: Row(
+          children: [
+            Icon(Icons.credit_card_off_rounded, color: AppColors.textTertiary),
+            SizedBox(width: AppSpacing.m),
+            Expanded(child: Text('No card is associated with this account.')),
+          ],
+        ),
+      );
+    }
+    final error = controller.cardErrorMessage;
+    if (error != null && controller.card == null) {
+      return _ErrorCard(
+        message: error,
+        onRetry: () => controller.loadCard(force: true),
+      );
+    }
+    final card = controller.card;
+    if (card == null) return const SizedBox.shrink();
+    return _CardSummary(card: card);
+  }
+}
+
+class _LoadingCard extends StatelessWidget {
+  const _LoadingCard({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       child: SizedBox(
         width: double.infinity,
-        height: 150,
+        height: 104,
         child: Center(
           child: Semantics(
-            label: 'Loading account information',
+            label: label,
             child: const CircularProgressIndicator(),
           ),
         ),
@@ -133,93 +197,110 @@ class _LoadingSummary extends StatelessWidget {
   }
 }
 
-class _AccountSummary extends StatelessWidget {
-  const _AccountSummary({
-    required this.name,
-    required this.balance,
-    required this.clabe,
-    required this.cardNumber,
-    required this.expiryDate,
-  });
+class _AccountHeader extends StatelessWidget {
+  const _AccountHeader({required this.account});
 
-  final String name;
-  final double balance;
-  final String clabe;
-  final String cardNumber;
-  final String expiryDate;
+  final Account account;
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: AppColors.primaryLighter,
-                child: Text(
-                  name.initials,
-                  style: AppTextStyles.titleSmall.copyWith(
-                    color: AppColors.primaryDark,
+    return SizedBox(
+      width: double.infinity,
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 25,
+                  backgroundColor: AppColors.primaryLighter,
+                  backgroundImage: account.profilePhotoUrl == null
+                      ? null
+                      : NetworkImage(account.profilePhotoUrl!),
+                  child: account.profilePhotoUrl == null
+                      ? Text(
+                          account.name.initials,
+                          style: AppTextStyles.titleSmall.copyWith(
+                            color: AppColors.primaryDark,
+                          ),
+                        )
+                      : null,
+                ),
+                AppSpacing.gapM,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Welcome back', style: AppTextStyles.bodySmall),
+                      Text(
+                        account.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.titleLarge,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              AppSpacing.gapM,
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleMedium,
-                ),
-              ),
-            ],
-          ),
-          AppSpacing.gapS,
-          Text('Available balance', style: AppTextStyles.labelMedium),
-          AppSpacing.gapXs,
-          Semantics(
-            label: 'Available balance ${balance.toCurrency()}',
-            child: FittedBox(
+              ],
+            ),
+            AppSpacing.gapL,
+            Text('Available balance', style: AppTextStyles.labelMedium),
+            AppSpacing.gapXs,
+            FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                balance.toCurrency(),
+                account.balance.toCurrency(),
                 maxLines: 1,
                 style: AppTextStyles.displayMedium,
               ),
             ),
-          ),
-          AppSpacing.gapM,
-          const Divider(),
-          AppSpacing.gapM,
-          Text('Account CLABE', style: AppTextStyles.labelMedium),
-          AppSpacing.gapXs,
-          SelectableText(clabe, style: AppTextStyles.bodyLarge),
-          AppSpacing.gapM,
-          Text('Debit card', style: AppTextStyles.labelMedium),
-          AppSpacing.gapS,
-          Wrap(
-            spacing: AppSpacing.m,
-            runSpacing: AppSpacing.s,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Semantics(
-                label:
-                    'Card ending in ${cardNumber.length >= 4 ? cardNumber.substring(cardNumber.length - 4) : cardNumber}',
-                child: Text(
-                  cardNumber.maskedCardNumber,
-                  style: AppTextStyles.titleMedium,
-                ),
-              ),
-              Text(
-                'Expires $expiryDate',
-                style: AppTextStyles.bodyMedium,
-              ),
-            ],
-          ),
-        ],
+            AppSpacing.gapM,
+            Text('Account CLABE', style: AppTextStyles.labelMedium),
+            AppSpacing.gapXs,
+            SelectableText(account.clabe, style: AppTextStyles.bodyLarge),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CardSummary extends StatelessWidget {
+  const _CardSummary({required this.card});
+
+  final BankCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.credit_card_rounded, color: AppColors.primary),
+                AppSpacing.gapS,
+                Text('Debit card', style: AppTextStyles.titleSmall),
+              ],
+            ),
+            AppSpacing.gapM,
+            Text(
+              card.cardNumber.maskedCardNumber,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.titleMedium,
+            ),
+            AppSpacing.gapS,
+            Text(
+              'Expires ${card.expiryDate}',
+              style: AppTextStyles.bodyMedium,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -233,17 +314,20 @@ class _ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        children: [
-          Text(message, style: AppTextStyles.bodyMedium),
-          AppSpacing.gapM,
-          FilledButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Retry'),
-          ),
-        ],
+    return SizedBox(
+      width: double.infinity,
+      child: AppCard(
+        child: Column(
+          children: [
+            Text(message, style: AppTextStyles.bodyMedium),
+            AppSpacing.gapM,
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
       ),
     );
   }

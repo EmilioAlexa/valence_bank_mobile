@@ -13,11 +13,16 @@ import 'package:valence_mobile/features/profile/presentation/widgets/profile_men
 import 'package:valence_mobile/features/settings/presentation/pages/settings_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, this.showAppBar = false});
+  const ProfilePage({
+    super.key,
+    this.showAppBar = false,
+    this.controller,
+  });
 
   static const routeName = '/profile';
 
   final bool showAppBar;
+  final ProfileController? controller;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -25,54 +30,41 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   late final ProfileController _controller;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _controller = ProfileController(
-      getMyAccount: GetMyAccount(AppDependencies.accountRepository),
-      updateAccountName: UpdateAccountName(AppDependencies.accountRepository),
-      updateProfilePhoto: UpdateProfilePhoto(AppDependencies.accountRepository),
-      profilePhotoPickerService: AppDependencies.profilePhotoPickerService,
-    )..initialize();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ??
+        ProfileController(
+          getMyAccount: GetMyAccount(AppDependencies.accountRepository),
+          updateAccountName:
+              UpdateAccountName(AppDependencies.accountRepository),
+          updateProfilePhoto:
+              UpdateProfilePhoto(AppDependencies.accountRepository),
+          profilePhotoPickerService: AppDependencies.profilePhotoPickerService,
+        );
+    if (_ownsController) {
+      _controller.initialize();
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ownsController) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _editName() async {
     final account = _controller.account;
     if (account == null) return;
-    final textController = TextEditingController(text: account.name);
     final name = await showDialog<String>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Update name'),
-          content: AppTextField(
-            controller: textController,
-            label: 'Name',
-            helperText: 'Between 3 and 40 characters',
-            textInputAction: TextInputAction.done,
-            maxLength: 40,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(textController.text),
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _EditNameDialog(initialName: account.name),
     );
-    textController.dispose();
     if (name == null || !mounted) return;
     final saved = await _controller.updateName(name);
     if (!mounted) return;
@@ -154,26 +146,32 @@ class _ProfilePageState extends State<ProfilePage> {
                     onRetry: () => _controller.load(force: true),
                   )
                 else if (_controller.account != null)
-                  _ProfileDetails(
-                    name: _controller.account!.name,
-                    clabe: _controller.account!.clabe,
-                    photoUrl: _controller.account!.profilePhotoUrl,
-                    isSaving: _controller.isSaving,
-                    isUploadingPhoto: _controller.isUploadingPhoto,
-                    onEditName: _editName,
-                    onEditPhoto: _chooseProfilePhoto,
+                  SizedBox(
+                    width: double.infinity,
+                    child: _ProfileDetails(
+                      name: _controller.account!.name,
+                      clabe: _controller.account!.clabe,
+                      photoUrl: _controller.account!.profilePhotoUrl,
+                      isSaving: _controller.isSaving,
+                      isUploadingPhoto: _controller.isUploadingPhoto,
+                      onEditName: _editName,
+                      onEditPhoto: _chooseProfilePhoto,
+                    ),
                   )
                 else
                   const Text('No account data is available.'),
                 AppSpacing.gapM,
-                AppCard(
-                  child: ProfileMenuTile(
-                    icon: Icons.settings_rounded,
-                    title: 'Settings',
-                    subtitle: 'Manage account access',
-                    onTap: () => Navigator.of(
-                      context,
-                    ).pushNamed(SettingsPage.routeName),
+                SizedBox(
+                  width: double.infinity,
+                  child: AppCard(
+                    child: ProfileMenuTile(
+                      icon: Icons.settings_rounded,
+                      title: 'Settings',
+                      subtitle: 'Manage account access',
+                      onTap: () => Navigator.of(
+                        context,
+                      ).pushNamed(SettingsPage.routeName),
+                    ),
                   ),
                 ),
                 AppSpacing.gapXl,
@@ -182,6 +180,60 @@ class _ProfilePageState extends State<ProfilePage> {
           );
         },
       ),
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.of(context).pop(_textController.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Update name'),
+      content: AppTextField(
+        controller: _textController,
+        label: 'Name',
+        helperText: 'Between 3 and 40 characters',
+        textInputAction: TextInputAction.done,
+        maxLength: 40,
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
@@ -207,70 +259,74 @@ class _ProfileDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              CircleAvatar(
-                radius: 38,
-                backgroundColor: AppColors.primaryLighter,
-                backgroundImage:
-                    photoUrl == null ? null : NetworkImage(photoUrl!),
-                child: photoUrl == null
-                    ? Text(
-                        name.initials,
-                        style: AppTextStyles.headlineMedium.copyWith(
-                          color: AppColors.primaryDark,
-                        ),
-                      )
-                    : null,
-              ),
-              Positioned(
-                right: -8,
-                bottom: -8,
-                child: IconButton.filled(
-                  tooltip: 'Update profile photo',
-                  onPressed: isUploadingPhoto ? null : onEditPhoto,
-                  icon: isUploadingPhoto
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+    return SizedBox(
+      key: const Key('profile-details-card'),
+      width: double.infinity,
+      child: AppCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CircleAvatar(
+                  radius: 38,
+                  backgroundColor: AppColors.primaryLighter,
+                  backgroundImage:
+                      photoUrl == null ? null : NetworkImage(photoUrl!),
+                  child: photoUrl == null
+                      ? Text(
+                          name.initials,
+                          style: AppTextStyles.headlineMedium.copyWith(
+                            color: AppColors.primaryDark,
+                          ),
                         )
-                      : const Icon(Icons.photo_camera_rounded),
+                      : null,
                 ),
-              ),
-            ],
-          ),
-          AppSpacing.gapM,
-          Text(
-            name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.titleLarge,
-          ),
-          AppSpacing.gapS,
-          Text('Account CLABE', style: AppTextStyles.labelMedium),
-          AppSpacing.gapXs,
-          SelectableText(
-            clabe,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMedium,
-          ),
-          AppSpacing.gapM,
-          FilledButton.icon(
-            onPressed: isSaving ? null : onEditName,
-            icon: isSaving
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.edit_rounded),
-            label: const Text('Edit profile'),
-          ),
-        ],
+                Positioned(
+                    right: -8,
+                    bottom: -8,
+                    child: IconButton.filled(
+                      tooltip: 'Update profile photo',
+                      onPressed: isUploadingPhoto ? null : onEditPhoto,
+                      icon: isUploadingPhoto
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.photo_camera_rounded),
+                    )),
+              ],
+            ),
+            AppSpacing.gapM,
+            Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.titleLarge,
+            ),
+            AppSpacing.gapS,
+            Text('Account CLABE', style: AppTextStyles.labelMedium),
+            AppSpacing.gapXs,
+            SelectableText(
+              clabe,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyMedium,
+            ),
+            AppSpacing.gapM,
+            FilledButton.icon(
+              onPressed: isSaving ? null : onEditName,
+              icon: isSaving
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.edit_rounded),
+              label: const Text('Edit profile'),
+            ),
+          ],
+        ),
       ),
     );
   }

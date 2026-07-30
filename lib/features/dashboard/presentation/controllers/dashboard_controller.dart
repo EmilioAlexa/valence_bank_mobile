@@ -19,54 +19,109 @@ class DashboardController extends ChangeNotifier {
 
   Account? _account;
   BankCard? _card;
-  String? _errorMessage;
-  bool _isLoading = false;
+  String? _accountErrorMessage;
+  String? _cardErrorMessage;
+  bool _isAccountLoading = false;
+  bool _isCardLoading = false;
+  bool _hasNoCard = false;
   bool _isDisposed = false;
-  Future<void>? _loadInProgress;
+  Future<void>? _accountRequest;
+  Future<void>? _cardRequest;
 
   Account? get account => _account;
   BankCard? get card => _card;
-  String? get errorMessage => _errorMessage;
-  bool get isLoading => _isLoading;
+  String? get accountErrorMessage => _accountErrorMessage;
+  String? get cardErrorMessage => _cardErrorMessage;
+  bool get isAccountLoading => _isAccountLoading;
+  bool get isCardLoading => _isCardLoading;
+  bool get hasNoCard => _hasNoCard;
 
-  Future<void> load({bool force = false}) {
-    if (!force && _account != null && _card != null) {
-      return Future<void>.value();
-    }
-    final active = _loadInProgress;
+  Future<void> load({bool force = false}) async {
+    await Future.wait([
+      loadAccount(force: force),
+      loadCard(force: force),
+    ]);
+  }
+
+  Future<void> loadAccount({bool force = false}) {
+    if (!force && _account != null) return Future<void>.value();
+    final active = _accountRequest;
     if (active != null) return active;
-    final request = _load();
-    _loadInProgress = request;
+    final request = _loadAccount();
+    _accountRequest = request;
     return request.whenComplete(() {
-      if (identical(_loadInProgress, request)) _loadInProgress = null;
+      if (identical(_accountRequest, request)) {
+        _accountRequest = null;
+      }
     });
   }
 
-  Future<void> _load() async {
-    _isLoading = true;
-    _errorMessage = null;
+  Future<void> loadCard({bool force = false}) {
+    if (!force && (_card != null || _hasNoCard)) {
+      return Future<void>.value();
+    }
+    final active = _cardRequest;
+    if (active != null) return active;
+    final request = _loadCard();
+    _cardRequest = request;
+    return request.whenComplete(() {
+      if (identical(_cardRequest, request)) {
+        _cardRequest = null;
+      }
+    });
+  }
+
+  Future<void> _loadAccount() async {
+    _isAccountLoading = true;
+    _accountErrorMessage = null;
     _notify();
     try {
-      final results = await Future.wait<Object>([
-        _getMyAccount(),
-        _getMyCard(),
-      ]);
-      _account = results[0] as Account;
-      _card = results[1] as BankCard;
+      _account = await _getMyAccount();
     } on ApiException catch (error) {
-      _errorMessage = error.statusCode == 401
-          ? 'Tu sesión expiró. Inicia sesión nuevamente.'
-          : error.message;
+      _accountErrorMessage = _messageFor(error, resource: 'account');
     } catch (_) {
-      _errorMessage = 'No fue posible cargar la cuenta.';
+      _accountErrorMessage = 'No fue posible cargar la cuenta.';
     } finally {
-      _isLoading = false;
+      _isAccountLoading = false;
       _notify();
     }
   }
 
+  Future<void> _loadCard() async {
+    _isCardLoading = true;
+    _cardErrorMessage = null;
+    _hasNoCard = false;
+    _notify();
+    try {
+      _card = await _getMyCard();
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) {
+        _card = null;
+        _hasNoCard = true;
+      } else {
+        _cardErrorMessage = _messageFor(error, resource: 'card');
+      }
+    } catch (_) {
+      _cardErrorMessage = 'No fue posible cargar la tarjeta.';
+    } finally {
+      _isCardLoading = false;
+      _notify();
+    }
+  }
+
+  String _messageFor(ApiException error, {required String resource}) {
+    if (error.statusCode == 401) {
+      return 'Tu sesión expiró. Inicia sesión nuevamente.';
+    }
+    return error.message.isEmpty
+        ? 'No fue posible cargar la $resource.'
+        : error.message;
+  }
+
   void _notify() {
-    if (!_isDisposed) notifyListeners();
+    if (!_isDisposed) {
+      notifyListeners();
+    }
   }
 
   @override

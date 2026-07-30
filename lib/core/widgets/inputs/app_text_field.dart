@@ -23,6 +23,7 @@ class AppTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.onChanged,
+    this.onSubmitted,
     this.validator,
     this.maxLines = 1,
     this.maxLength,
@@ -43,6 +44,7 @@ class AppTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final Widget? suffixIcon;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final String? Function(String?)? validator;
   final int maxLines;
   final int? maxLength;
@@ -70,6 +72,7 @@ class AppTextField extends StatelessWidget {
           maxLines: maxLines,
           maxLength: maxLength,
           onChanged: onChanged,
+          onFieldSubmitted: onSubmitted,
           validator: validator,
           inputFormatters: inputFormatters,
           focusNode: focusNode,

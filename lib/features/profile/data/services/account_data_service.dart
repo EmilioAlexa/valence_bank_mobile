@@ -16,7 +16,6 @@ class AccountDataService {
     return _apiService.get(
       ApiRoutes.account,
       queryParameters: {'clabe': clabe},
-      authenticated: false,
     );
   }
 
@@ -24,7 +23,6 @@ class AccountDataService {
     return _apiService.get(
       ApiRoutes.account,
       queryParameters: {'cardNumber': cardNumber},
-      authenticated: false,
     );
   }
 
