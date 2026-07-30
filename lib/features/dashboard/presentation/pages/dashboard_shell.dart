@@ -15,13 +15,6 @@ class DashboardShell extends StatefulWidget {
 class _DashboardShellState extends State<DashboardShell> {
   int _currentIndex = 0;
 
-  static const _pages = [
-    DashboardPage(),
-    TransactionsPage(),
-    BranchesPage(),
-    ProfilePage(),
-  ];
-
   static const _items = [
     ValenceNavItem(
       icon: Icons.home_outlined,
@@ -47,8 +40,20 @@ class _DashboardShellState extends State<DashboardShell> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      const DashboardPage(),
+      const TransactionsPage(),
+
+      BranchesPage(isVisible: _currentIndex == 2),
+
+      const ProfilePage(),
+    ];
+
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _pages),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: pages,
+      ),
       bottomNavigationBar: ValenceBottomNavBar(
         items: _items,
         currentIndex: _currentIndex,

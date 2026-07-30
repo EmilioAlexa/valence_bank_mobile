@@ -1,3 +1,5 @@
+.env
+.env.*
 .dart_tool/
 .packages
 build/

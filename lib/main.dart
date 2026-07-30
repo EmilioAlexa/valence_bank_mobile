@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:valence_mobile/core/constants/theme/theme.dart';
 import 'package:valence_mobile/features/authentication/presentation/pages/login_page.dart';
 import 'package:valence_mobile/features/authentication/presentation/pages/register_page.dart';
-import 'package:valence_mobile/features/dashboard/presentation/pages/dashboard_shell.dart';
 import 'package:valence_mobile/features/maps/presentation/pages/branches_page.dart';
 import 'package:valence_mobile/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:valence_mobile/features/profile/presentation/pages/profile_page.dart';
@@ -12,7 +12,10 @@ import 'package:valence_mobile/features/settings/presentation/pages/settings_pag
 import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:valence_mobile/features/transfer/presentation/pages/transfer_page.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+
   runApp(const ValenceApp());
 }
 
@@ -31,7 +34,13 @@ class ValenceApp extends StatelessWidget {
       routes: {
         LoginPage.routeName: (_) => const LoginPage(),
         RegisterPage.routeName: (_) => const RegisterPage(),
-        BranchesPage.routeName: (_) => const BranchesPage(showAppBar: true),
+
+        // Al entrar directamente por esta ruta, debe pedir ubicación.
+        BranchesPage.routeName: (_) => const BranchesPage(
+          showAppBar: true,
+          isVisible: true,
+        ),
+
         EditProfilePage.routeName: (_) => const EditProfilePage(),
         ProfilePage.routeName: (_) => const ProfilePage(showAppBar: true),
         SecurityPage.routeName: (_) => const SecurityPage(),
