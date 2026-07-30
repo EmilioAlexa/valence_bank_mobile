@@ -11,18 +11,23 @@ import 'package:valence_mobile/features/profile/domain/use_cases/update_profile_
 import 'package:valence_mobile/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:valence_mobile/features/profile/presentation/widgets/profile_menu_tile.dart';
 import 'package:valence_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:valence_mobile/features/transactions/presentation/controllers/transactions_controller.dart';
+import 'package:valence_mobile/features/transactions/presentation/pages/transactions_page.dart';
+import 'package:valence_mobile/features/transactions/presentation/widgets/transaction_item.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({
     super.key,
     this.showAppBar = false,
     this.controller,
+    this.transactionsController,
   });
 
   static const routeName = '/profile';
 
   final bool showAppBar;
   final ProfileController? controller;
+  final TransactionsController? transactionsController;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -31,6 +36,7 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   late final ProfileController _controller;
   late final bool _ownsController;
+  late final TransactionsController _transactionsController;
 
   @override
   void initState() {
@@ -45,13 +51,23 @@ class _ProfilePageState extends State<ProfilePage> {
               UpdateProfilePhoto(AppDependencies.accountRepository),
           profilePhotoPickerService: AppDependencies.profilePhotoPickerService,
         );
+    _transactionsController =
+        widget.transactionsController ?? AppDependencies.transactionsController;
     if (_ownsController) {
       _controller.initialize();
     }
+    _transactionsController.loadInitial();
+    AppDependencies.dataRefreshCoordinator.addListener(_refreshProfile);
+  }
+
+  void _refreshProfile() {
+    final account = AppDependencies.dataRefreshCoordinator.account;
+    if (account != null) _controller.replaceAccount(account);
   }
 
   @override
   void dispose() {
+    AppDependencies.dataRefreshCoordinator.removeListener(_refreshProfile);
     if (_ownsController) {
       _controller.dispose();
     }
@@ -174,12 +190,78 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                 ),
+                AppSpacing.gapL,
+                AnimatedBuilder(
+                  animation: _transactionsController,
+                  builder: (context, _) => _RecentTransactions(
+                    controller: _transactionsController,
+                    onViewAll: () => Navigator.of(
+                      context,
+                    ).pushNamed(TransactionsPage.routeName),
+                  ),
+                ),
                 AppSpacing.gapXl,
               ],
             ),
           );
         },
       ),
+    );
+  }
+}
+
+class _RecentTransactions extends StatelessWidget {
+  const _RecentTransactions({
+    required this.controller,
+    required this.onViewAll,
+  });
+
+  static const itemLimit = 4;
+  final TransactionsController controller;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final transactions = controller.transactions.take(itemLimit).toList();
+    return Column(
+      key: const Key('recent-transactions-section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Recent Transactions',
+                style: AppTextStyles.headlineMedium,
+              ),
+            ),
+            TextButton(onPressed: onViewAll, child: const Text('View all')),
+          ],
+        ),
+        AppSpacing.gapS,
+        if (controller.isInitialLoading && transactions.isEmpty)
+          const Center(child: CircularProgressIndicator())
+        else if (controller.errorMessage != null && transactions.isEmpty)
+          AppCard(
+            child: Column(
+              children: [
+                Text(controller.errorMessage!),
+                AppSpacing.gapS,
+                TextButton(
+                  onPressed: () => controller.loadInitial(force: true),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          )
+        else if (transactions.isEmpty)
+          const AppCard(child: Text('No recent transactions.'))
+        else
+          for (final transaction in transactions) ...[
+            TransactionItem(transaction: transaction, compact: true),
+            AppSpacing.gapS,
+          ],
+      ],
     );
   }
 }

@@ -21,10 +21,10 @@ class QuickActionGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
+        crossAxisCount: Responsive.isMobile(context) ? 3 : 4,
         mainAxisSpacing: AppSpacing.s,
         crossAxisSpacing: AppSpacing.s,
-        childAspectRatio: Responsive.isMobile(context) ? 0.82 : 1.2,
+        childAspectRatio: Responsive.isMobile(context) ? 0.9 : 1.2,
       ),
       itemBuilder: (context, index) {
         final action = actions[index];

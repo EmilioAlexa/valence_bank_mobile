@@ -3,10 +3,8 @@ import 'package:valence_mobile/app/app_dependencies.dart';
 import 'package:valence_mobile/core/theme/theme.dart';
 import 'package:valence_mobile/core/utils/responsive.dart';
 import 'package:valence_mobile/core/widgets/widgets.dart';
-import 'package:valence_mobile/features/transactions/domain/models/transaction.dart';
-import 'package:valence_mobile/features/transactions/domain/use_cases/get_movements.dart';
 import 'package:valence_mobile/features/transactions/presentation/controllers/transactions_controller.dart';
-import 'package:valence_mobile/features/transactions/presentation/models/transaction_view_data.dart';
+import 'package:valence_mobile/features/transactions/presentation/widgets/transaction_item.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({
@@ -31,20 +29,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ??
-        TransactionsController(
-          getMovements: GetMovements(AppDependencies.movementRepository),
-          pdfDocumentService: AppDependencies.pdfDocumentService,
-          pdfShareService: AppDependencies.pdfShareService,
-        );
-    if (_ownsController) {
-      _controller.loadInitial();
-    }
+    _controller = widget.controller ?? AppDependencies.transactionsController;
+    _controller.loadInitial();
   }
 
   @override
   void dispose() {
-    if (_ownsController) {
+    if (_ownsController &&
+        !identical(_controller, AppDependencies.transactionsController)) {
       _controller.dispose();
     }
     super.dispose();
@@ -115,7 +107,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   const _EmptyTransactions()
                 else ...[
                   for (final transaction in _controller.transactions) ...[
-                    _TransactionCard(transaction: transaction),
+                    TransactionItem(transaction: transaction),
                     AppSpacing.gapM,
                   ],
                   if (_controller.errorMessage != null)
@@ -147,78 +139,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _TransactionCard extends StatelessWidget {
-  const _TransactionCard({required this.transaction});
-
-  final Transaction transaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final data = TransactionViewData.fromTransaction(transaction);
-    final amountColor = switch (data.isPositive) {
-      true => AppColors.success,
-      false => AppColors.textPrimary,
-      null => AppColors.textPrimary,
-    };
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLighter,
-              borderRadius: AppRadius.radiusM,
-            ),
-            child: Icon(
-              data.icon,
-              color: AppColors.primaryDark,
-              semanticLabel: data.title,
-            ),
-          ),
-          AppSpacing.gapM,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  data.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleSmall,
-                ),
-                AppSpacing.gapXs,
-                Text(
-                  data.subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          if (data.amount != null) ...[
-            AppSpacing.gapS,
-            Flexible(
-              child: Text(
-                data.amount!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: AppTextStyles.titleSmall.copyWith(
-                  color: amountColor,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }

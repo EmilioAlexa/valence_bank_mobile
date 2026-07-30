@@ -76,10 +76,17 @@ class _DashboardPageState extends State<DashboardPage> {
     if (_ownsController) {
       _controller.load();
     }
+    AppDependencies.dataRefreshCoordinator.addListener(_refreshAccount);
+  }
+
+  void _refreshAccount() {
+    final account = AppDependencies.dataRefreshCoordinator.account;
+    if (account != null) _controller.replaceAccount(account);
   }
 
   @override
   void dispose() {
+    AppDependencies.dataRefreshCoordinator.removeListener(_refreshAccount);
     if (_ownsController) {
       _controller.dispose();
     }
@@ -171,7 +178,10 @@ class _CardSection extends StatelessWidget {
     }
     final card = controller.card;
     if (card == null) return const SizedBox.shrink();
-    return _CardSummary(card: card);
+    return _CardSummary(
+      card: card,
+      cardholderName: controller.account?.name,
+    );
   }
 }
 
@@ -268,40 +278,126 @@ class _AccountHeader extends StatelessWidget {
 }
 
 class _CardSummary extends StatelessWidget {
-  const _CardSummary({required this.card});
+  const _CardSummary({
+    required this.card,
+    required this.cardholderName,
+  });
 
   final BankCard card;
+  final String? cardholderName;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final expiryDate = card.expiryDate;
+    return Container(
+      key: const Key('dashboard-bank-card'),
       width: double.infinity,
-      child: AppCard(
+      height: 190,
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, AppColors.primaryDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: AppRadius.radiusL,
+        boxShadow: AppShadows.card,
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: AppColors.white),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
+            const Row(
               children: [
-                const Icon(Icons.credit_card_rounded, color: AppColors.primary),
-                AppSpacing.gapS,
-                Text('Debit card', style: AppTextStyles.titleSmall),
+                Expanded(
+                  child: Text(
+                    'VALENCE',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ),
+                Icon(Icons.contactless_rounded, color: AppColors.white),
               ],
             ),
-            AppSpacing.gapM,
-            Text(
-              card.cardNumber.maskedCardNumber,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.titleMedium,
+            const Text(
+              'DIGITAL CARD',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.2,
+              ),
             ),
-            AppSpacing.gapS,
-            Text(
-              'Expires ${card.expiryDate}',
-              style: AppTextStyles.bodyMedium,
+            const Spacer(),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                card.cardNumber.maskedCardNumber,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 2,
+                ),
+              ),
+            ),
+            AppSpacing.gapM,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (cardholderName != null && cardholderName!.trim().isNotEmpty)
+                  Expanded(
+                    child: _CardField(
+                      label: 'CARDHOLDER',
+                      value: cardholderName!,
+                    ),
+                  ),
+                if (expiryDate != null) ...[
+                  AppSpacing.gapM,
+                  _CardField(label: 'EXPIRES', value: expiryDate),
+                ],
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CardField extends StatelessWidget {
+  const _CardField({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 9, letterSpacing: 1),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ],
     );
   }
 }

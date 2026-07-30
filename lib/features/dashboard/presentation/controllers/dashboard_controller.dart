@@ -36,6 +36,13 @@ class DashboardController extends ChangeNotifier {
   bool get isCardLoading => _isCardLoading;
   bool get hasNoCard => _hasNoCard;
 
+  void replaceAccount(Account account) {
+    if (_isDisposed) return;
+    _account = account;
+    _accountErrorMessage = null;
+    _notify();
+  }
+
   Future<void> load({bool force = false}) async {
     await Future.wait([
       loadAccount(force: force),

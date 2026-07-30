@@ -87,6 +87,14 @@ class _DepositPageState extends State<DepositPage> {
           : (success ? SnackType.info : SnackType.error),
     );
     if (success) {
+      if (_controller.refreshWarning == null) {
+        AppDependencies.transactionsController.replaceFirstPage(
+          _controller.refreshedMovements,
+        );
+        AppDependencies.dataRefreshCoordinator.accountChanged(
+          _controller.refreshedAccount!,
+        );
+      }
       _amountController.clear();
       _descriptionController.clear();
     }

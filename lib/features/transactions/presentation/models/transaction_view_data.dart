@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valence_mobile/core/extensions/date_time_formatting.dart';
 import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/features/transactions/domain/models/transaction.dart';
 
@@ -8,6 +9,8 @@ class TransactionViewData {
     required this.subtitle,
     required this.icon,
     this.amount,
+    this.dateTime,
+    this.detail,
     this.isPositive,
   });
 
@@ -15,41 +18,45 @@ class TransactionViewData {
   final String subtitle;
   final IconData icon;
   final String? amount;
+  final String? dateTime;
+  final String? detail;
   final bool? isPositive;
 
   factory TransactionViewData.fromTransaction(Transaction transaction) {
-    final json = transaction.toJson();
-    final description = _firstString(json, const ['description']);
-    final amountValue = _firstNumber(json, const ['amount']);
-
+    final classification = switch (transaction.type) {
+      MovementType.deposit => (
+          title: 'Deposit',
+          icon: Icons.south_west_rounded,
+          isPositive: true,
+        ),
+      MovementType.transfer => (
+          title: 'Transfer',
+          icon: Icons.swap_horiz_rounded,
+          isPositive: null,
+        ),
+      MovementType.withdrawal => (
+          title: 'Withdrawal',
+          icon: Icons.north_east_rounded,
+          isPositive: false,
+        ),
+      MovementType.unknown => (
+          title: 'Movement',
+          icon: Icons.receipt_long_outlined,
+          isPositive: null,
+        ),
+    };
+    final detailParts = [
+      if (transaction.reference != null) 'Reference ${transaction.reference}',
+      if (transaction.status != null) transaction.status!,
+    ];
     return TransactionViewData(
-      title: 'Movimiento',
-      subtitle: description ?? 'Detalle no disponible',
-      icon: Icons.receipt_long_outlined,
-      amount: amountValue?.toCurrency(),
-      isPositive: null,
+      title: classification.title,
+      subtitle: transaction.description ?? 'No description available',
+      icon: classification.icon,
+      amount: transaction.amount?.toCurrency(),
+      dateTime: transaction.createdAt?.toLocalDateTimeLabel(),
+      detail: detailParts.isEmpty ? null : detailParts.join(' · '),
+      isPositive: classification.isPositive,
     );
-  }
-
-  static String? _firstString(
-    Map<String, dynamic> json,
-    List<String> keys,
-  ) {
-    for (final key in keys) {
-      final value = json[key];
-      if (value is String && value.trim().isNotEmpty) return value.trim();
-    }
-    return null;
-  }
-
-  static num? _firstNumber(
-    Map<String, dynamic> json,
-    List<String> keys,
-  ) {
-    for (final key in keys) {
-      final value = json[key];
-      if (value is num) return value;
-    }
-    return null;
   }
 }

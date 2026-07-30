@@ -38,6 +38,13 @@ class ProfileController extends ChangeNotifier {
   bool get isSaving => _isSaving;
   bool get isUploadingPhoto => _isUploadingPhoto;
 
+  void replaceAccount(Account account) {
+    if (_isDisposed) return;
+    _account = account;
+    _errorMessage = null;
+    _notify();
+  }
+
   Future<void> initialize() async {
     await load();
     if (_isDisposed) return;

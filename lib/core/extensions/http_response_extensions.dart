@@ -5,6 +5,8 @@ import 'package:valence_mobile/core/dto/api_error_response.dart';
 import 'package:valence_mobile/core/exceptions/api_exception.dart';
 
 extension HttpResponseExtensions on http.Response {
+  Object? requireJson() => _requireSuccessBody();
+
   Map<String, dynamic> requireJsonObject() {
     final value = _requireSuccessBody();
     if (value is Map<String, dynamic>) return value;

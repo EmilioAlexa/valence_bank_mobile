@@ -36,6 +36,21 @@ class ApiService {
     return response.requireJsonObject();
   }
 
+  Future<Object?> getJson(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    bool authenticated = true,
+  }) async {
+    final uri = _uri(path, queryParameters);
+    final response = await _send(
+      (headers) => _client.get(uri, headers: headers),
+      authenticated: authenticated,
+      method: 'GET',
+      path: path,
+    );
+    return response.requireJson();
+  }
+
   Future<List<dynamic>> getList(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -162,6 +177,18 @@ class ApiService {
   }) {
     if (!kDebugMode) return;
     String? backendMessage;
+    var structure = 'empty';
+    try {
+      final decoded = response.body.isEmpty ? null : jsonDecode(response.body);
+      structure = switch (decoded) {
+        Map<String, dynamic>() => 'object',
+        List<dynamic>() => 'array',
+        null => 'empty',
+        _ => 'scalar',
+      };
+    } on FormatException {
+      structure = 'invalid-json';
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       try {
         final decoded = jsonDecode(response.body);
@@ -175,7 +202,7 @@ class ApiService {
     }
     debugPrint(
       '[ApiService] $method $path status=${response.statusCode} '
-      'authorization=$hasAuthorization retry=$isRetry'
+      'authorization=$hasAuthorization structure=$structure retry=$isRetry'
       '${backendMessage == null ? '' : ' message=$backendMessage'}',
     );
   }

@@ -7,7 +7,7 @@ class CardDataService {
 
   final ApiService _apiService;
 
-  Future<Map<String, dynamic>> getMyCard() {
-    return _apiService.get(ApiRoutes.card);
+  Future<Object?> getMyCard() {
+    return _apiService.getJson(ApiRoutes.card);
   }
 }

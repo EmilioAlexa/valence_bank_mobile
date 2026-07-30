@@ -6,6 +6,7 @@ import 'package:valence_mobile/core/models/pdf_receipt_data.dart';
 import 'package:valence_mobile/core/services/local_authentication_service.dart';
 import 'package:valence_mobile/core/services/pdf_document_service.dart';
 import 'package:valence_mobile/core/services/pdf_share_service.dart';
+import 'package:valence_mobile/core/services/receipt_timestamp_resolver.dart';
 import 'package:valence_mobile/features/profile/domain/models/account.dart';
 import 'package:valence_mobile/features/profile/domain/models/recipient_account.dart';
 import 'package:valence_mobile/features/profile/domain/use_cases/find_recipient.dart';
@@ -205,6 +206,12 @@ class TransferController extends ChangeNotifier {
     ]);
     _refreshedAccount = results[0] as Account;
     _refreshedMovements = results[1] as List<Transaction>;
+    _receipt = _receipt?.copyWith(
+      operationDateTime: ReceiptTimestampResolver.fromMovements(
+        operationReference: _response!.data.transactionId,
+        movements: _refreshedMovements,
+      ),
+    );
   }
 
   void clearRecipient() {

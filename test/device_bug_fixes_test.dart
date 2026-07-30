@@ -80,7 +80,15 @@ void main() {
       final controller = _profileController();
       await controller.load();
 
-      await tester.pumpWidget(_app(ProfilePage(controller: controller)));
+      final transactionsController = _transactionsController();
+      await tester.pumpWidget(
+        _app(
+          ProfilePage(
+            controller: controller,
+            transactionsController: transactionsController,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final rect = tester.getRect(
@@ -90,13 +98,22 @@ void main() {
       expect(320 - rect.right, closeTo(rect.left, 0.1));
       expect(tester.takeException(), isNull);
       controller.dispose();
+      transactionsController.dispose();
     });
 
     testWidgets('successful name update closes once and refreshes profile',
         (tester) async {
       final controller = _profileController();
       await controller.load();
-      await tester.pumpWidget(_app(ProfilePage(controller: controller)));
+      final transactionsController = _transactionsController();
+      await tester.pumpWidget(
+        _app(
+          ProfilePage(
+            controller: controller,
+            transactionsController: transactionsController,
+          ),
+        ),
+      );
 
       await tester.tap(find.text('Edit profile'));
       await tester.pumpAndSettle();
@@ -108,6 +125,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(tester.takeException(), isNull);
       controller.dispose();
+      transactionsController.dispose();
     });
   });
 
@@ -273,7 +291,6 @@ class _FakeCardRepository implements CardRepository {
   Future<BankCard> getMyCard() async {
     if (error != null) throw error!;
     return const BankCard(
-      cvv: '000',
       cardNumber: '4111111111111111',
       expiryDate: '12/30',
     );

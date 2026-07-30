@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:valence_mobile/core/exceptions/document_exception.dart';
 import 'package:valence_mobile/core/extensions/financial_formatting.dart';
+import 'package:valence_mobile/core/extensions/date_time_formatting.dart';
 import 'package:valence_mobile/core/models/pdf_movement_row.dart';
 import 'package:valence_mobile/core/models/pdf_receipt_data.dart';
 
@@ -34,6 +35,23 @@ class PdfDocumentService {
                 ],
                 pw.SizedBox(height: 16),
                 _field('Reference', receipt.reference),
+                if (receipt.operationDateTime != null) ...[
+                  pw.SizedBox(height: 16),
+                  _field(
+                    'Operation date',
+                    receipt.operationDateTime!.toLocalDateLabel(),
+                  ),
+                  pw.SizedBox(height: 16),
+                  _field(
+                    'Operation time',
+                    receipt.operationDateTime!.toLocalTimeLabel(),
+                  ),
+                ],
+                pw.SizedBox(height: 24),
+                _field(
+                  'Receipt generated at',
+                  DateTime.now().toLocalDateTimeLabel(),
+                ),
               ],
             );
           },

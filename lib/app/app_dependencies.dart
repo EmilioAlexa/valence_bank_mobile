@@ -1,4 +1,6 @@
 import 'package:valence_mobile/core/services/api_service.dart';
+import 'package:valence_mobile/core/services/app_info_service.dart';
+import 'package:valence_mobile/app/data_refresh_coordinator.dart';
 import 'package:valence_mobile/core/services/local_authentication_service.dart';
 import 'package:valence_mobile/core/services/pdf_document_service.dart';
 import 'package:valence_mobile/core/services/pdf_share_service.dart';
@@ -20,6 +22,8 @@ import 'package:valence_mobile/features/splash/data/services/splash_delay_servic
 import 'package:valence_mobile/features/transactions/data/repositories/api_movement_repository.dart';
 import 'package:valence_mobile/features/transactions/data/services/movement_data_service.dart';
 import 'package:valence_mobile/features/transactions/domain/repositories/movement_repository.dart';
+import 'package:valence_mobile/features/transactions/domain/use_cases/get_movements.dart';
+import 'package:valence_mobile/features/transactions/presentation/controllers/transactions_controller.dart';
 import 'package:valence_mobile/features/transfer/data/repositories/api_transfer_repository.dart';
 import 'package:valence_mobile/features/transfer/data/services/transfer_data_service.dart';
 import 'package:valence_mobile/features/transfer/domain/repositories/transfer_repository.dart';
@@ -34,6 +38,9 @@ abstract final class AppDependencies {
   );
   static final LocalAuthenticationService localAuthenticationService =
       LocalAuthenticationService();
+  static const AppInfoService appInfoService = AppInfoService();
+  static final DataRefreshCoordinator dataRefreshCoordinator =
+      DataRefreshCoordinator();
   static const PdfDocumentService pdfDocumentService = PdfDocumentService();
   static final PdfShareService pdfShareService = PdfShareService();
 
@@ -60,6 +67,12 @@ abstract final class AppDependencies {
   static final WithdrawalRepository withdrawalRepository =
       ApiWithdrawalRepository(
     dataService: WithdrawalDataService(apiService: apiService),
+  );
+  static final TransactionsController transactionsController =
+      TransactionsController(
+    getMovements: GetMovements(movementRepository),
+    pdfDocumentService: pdfDocumentService,
+    pdfShareService: pdfShareService,
   );
   static const SplashDelayService splashDelayService = SplashDelayService();
 }

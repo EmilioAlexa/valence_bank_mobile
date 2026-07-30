@@ -5,6 +5,7 @@ class PdfReceiptData {
     required this.reference,
     this.description,
     this.recipientName,
+    this.operationDateTime,
   });
 
   final String title;
@@ -12,6 +13,7 @@ class PdfReceiptData {
   final String reference;
   final String? description;
   final String? recipientName;
+  final DateTime? operationDateTime;
 
   factory PdfReceiptData.fromJson(Map<String, dynamic> json) {
     return PdfReceiptData(
@@ -20,6 +22,9 @@ class PdfReceiptData {
       reference: json['reference'] as String,
       description: json['description'] as String?,
       recipientName: json['recipientName'] as String?,
+      operationDateTime: json['operationDateTime'] == null
+          ? null
+          : DateTime.parse(json['operationDateTime'] as String),
     );
   }
 
@@ -30,6 +35,8 @@ class PdfReceiptData {
       'reference': reference,
       if (description != null) 'description': description,
       if (recipientName != null) 'recipientName': recipientName,
+      if (operationDateTime != null)
+        'operationDateTime': operationDateTime!.toIso8601String(),
     };
   }
 
@@ -39,6 +46,7 @@ class PdfReceiptData {
     String? reference,
     Object? description = _unset,
     Object? recipientName = _unset,
+    Object? operationDateTime = _unset,
   }) {
     return PdfReceiptData(
       title: title ?? this.title,
@@ -50,6 +58,9 @@ class PdfReceiptData {
       recipientName: identical(recipientName, _unset)
           ? this.recipientName
           : recipientName as String?,
+      operationDateTime: identical(operationDateTime, _unset)
+          ? this.operationDateTime
+          : operationDateTime as DateTime?,
     );
   }
 }

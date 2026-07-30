@@ -104,15 +104,9 @@ class TransactionsController extends ChangeNotifier {
     _notify();
     try {
       final rows = _transactions.map((transaction) {
-        final json = transaction.toJson();
-        final rawAmount = json['amount'];
-        final rawDescription = json['description'];
         return PdfMovementRow(
-          amount: rawAmount is num ? rawAmount.toDouble() : null,
-          description:
-              rawDescription is String && rawDescription.trim().isNotEmpty
-                  ? rawDescription.trim()
-                  : null,
+          amount: transaction.amount,
+          description: transaction.description,
         );
       }).toList(growable: false);
       final bytes = await _pdfDocumentService.createMovementReport(rows);
@@ -132,6 +126,17 @@ class TransactionsController extends ChangeNotifier {
       _isSharingReport = false;
       _notify();
     }
+  }
+
+  void replaceFirstPage(List<Transaction> transactions) {
+    if (_isDisposed) return;
+    _transactions
+      ..clear()
+      ..addAll(transactions);
+    _nextPage = transactions.isEmpty ? 1 : 2;
+    _hasMore = transactions.length == pageSize;
+    _errorMessage = null;
+    _notify();
   }
 
   void _notify() {
