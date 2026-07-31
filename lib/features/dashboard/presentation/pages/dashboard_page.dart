@@ -121,7 +121,7 @@ class _DashboardPageState extends State<DashboardPage> {
               AppSpacing.gapM,
               const QuickActionGrid(actions: _actions),
               AppSpacing.gapL,
-              const SectionHeader(title: 'Directo y Funcional'),
+              const SectionHeader(title: 'Meet Your Valence Card'),
               AppSpacing.gapM,
               ValenceDashboardVideo(
                 isActive: widget.isVisible,

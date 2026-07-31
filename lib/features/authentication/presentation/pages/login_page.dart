@@ -68,20 +68,7 @@ class _LoginPageState extends State<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(flex: 3),
-                Text(
-                  'Welcome Back',
-                  style: AppTextStyles.headlineMedium.copyWith(
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Hello there, sign in to continue',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.white,
-                  ),
-                ),
+                const SizedBox(height: 50),
                 const Spacer(flex: 2),
                 Center(
                   child: Image.asset(

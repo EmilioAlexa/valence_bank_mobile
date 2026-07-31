@@ -196,7 +196,6 @@ class _BranchesPageState extends State<BranchesPage> {
             AppSearchField(
               controller: _searchController,
               hintText: 'Search branches or ATMs',
-              trailing: const Icon(Icons.tune_rounded),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _focusFirstSearchResult(),
             ),
