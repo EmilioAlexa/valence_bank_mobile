@@ -12,14 +12,16 @@ class LocationRepository {
 
   final AccessTokenProvider accessTokenProvider;
 
-  Future<List<NearbyLocation>> getNearbyBranches({
+  Future<List<NearbyLocation>> getNearbyLocations({
     required double latitude,
     required double longitude,
+    required double radiusKm,
+    String? type,
   }) async {
     final token = await accessTokenProvider();
 
     if (token == null || token.isEmpty) {
-      throw Exception('No hay token temporal configurado.');
+      throw Exception('No hay una sesión activa.');
     }
 
     final baseUrl = dotenv.env['API_BASE_URL'];
@@ -28,14 +30,14 @@ class LocationRepository {
       throw Exception('API_BASE_URL no está configurada.');
     }
 
-    final radiusKm = dotenv.env['LOCATION_SEARCH_RADIUS_KM'] ?? '5';
-
     final uri = Uri.parse('$baseUrl/locations/nearby').replace(
       queryParameters: {
         'lat': latitude.toString(),
         'lng': longitude.toString(),
-        'radius': radiusKm,
-        'type': 'branch',
+        'radius': radiusKm.toString(),
+
+        // Si type es null, backend devuelve tanto ATM como sucursales.
+        if (type != null) 'type': type,
       },
     );
 
@@ -49,10 +51,12 @@ class LocationRepository {
     if (response.statusCode != 200) {
       try {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
-        throw Exception(body['error'] ?? 'No se pudieron cargar las sucursales.');
+        throw Exception(
+          body['error'] ?? 'No se pudieron cargar las ubicaciones.',
+        );
       } catch (_) {
         throw Exception(
-          'Error ${response.statusCode} al consultar las sucursales.',
+          'Error ${response.statusCode} al consultar las ubicaciones.',
         );
       }
     }
