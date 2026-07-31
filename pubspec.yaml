@@ -23,6 +23,7 @@
     pdf: ^3.13.0
     share_plus: ^13.3.0
     supabase_flutter: ^2.8.0
+    video_player: ^2.10.0
     lottie: ^3.5.1
     google_maps_flutter: ^2.18.0
     geolocator: ^14.0.3

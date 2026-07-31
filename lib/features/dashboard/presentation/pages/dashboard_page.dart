@@ -9,6 +9,8 @@ import 'package:valence_mobile/features/dashboard/domain/use_cases/get_my_card.d
 import 'package:valence_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:valence_mobile/features/dashboard/presentation/widgets/quick_action_grid.dart';
 import 'package:valence_mobile/features/dashboard/presentation/widgets/section_header.dart';
+import 'package:valence_mobile/features/dashboard/presentation/widgets/valence_dashboard_video.dart';
+import 'package:valence_mobile/features/dashboard/presentation/controllers/dashboard_video_controller.dart';
 import 'package:valence_mobile/features/deposit/presentation/pages/deposit_page.dart';
 import 'package:valence_mobile/features/maps/presentation/pages/branches_page.dart';
 import 'package:valence_mobile/features/profile/domain/models/account.dart';
@@ -19,9 +21,16 @@ import 'package:valence_mobile/features/transfer/presentation/pages/transfer_pag
 import 'package:valence_mobile/features/withdrawal/presentation/pages/withdrawal_page.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key, this.controller});
+  const DashboardPage({
+    super.key,
+    this.controller,
+    this.videoController,
+    this.isVisible = true,
+  });
 
   final DashboardController? controller;
+  final DashboardVideoController? videoController;
+  final bool isVisible;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -111,6 +120,13 @@ class _DashboardPageState extends State<DashboardPage> {
               const SectionHeader(title: 'Quick Actions'),
               AppSpacing.gapM,
               const QuickActionGrid(actions: _actions),
+              AppSpacing.gapL,
+              const SectionHeader(title: 'Directo y Funcional'),
+              AppSpacing.gapM,
+              ValenceDashboardVideo(
+                isActive: widget.isVisible,
+                controller: widget.videoController,
+              ),
               AppSpacing.gapXl,
             ],
           ),

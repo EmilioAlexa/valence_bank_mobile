@@ -19,6 +19,7 @@ import 'package:valence_mobile/features/dashboard/domain/models/bank_card.dart';
 import 'package:valence_mobile/features/dashboard/domain/repositories/card_repository.dart';
 import 'package:valence_mobile/features/dashboard/domain/use_cases/get_my_card.dart';
 import 'package:valence_mobile/features/dashboard/presentation/controllers/dashboard_controller.dart';
+import 'package:valence_mobile/features/dashboard/presentation/controllers/dashboard_video_controller.dart';
 import 'package:valence_mobile/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:valence_mobile/features/profile/data/services/profile_photo_picker_service.dart';
 import 'package:valence_mobile/features/profile/domain/models/account.dart';
@@ -108,7 +109,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: DashboardPage(controller: dashboardController),
+        home: DashboardPage(
+          controller: dashboardController,
+          videoController: _DashboardVideoController(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -308,4 +312,38 @@ class _MovementRepository implements MovementRepository {
   Future<List<Transaction>> getMovements(PageRequest pageRequest) async {
     return movements;
   }
+}
+
+class _DashboardVideoController extends DashboardVideoController {
+  bool _initialized = false;
+
+  @override
+  double get aspectRatio => 16 / 9;
+
+  @override
+  bool get isCompleted => false;
+
+  @override
+  bool get isInitialized => _initialized;
+
+  @override
+  bool get isPlaying => false;
+
+  @override
+  Widget buildVideo() => const ColoredBox(color: Colors.black);
+
+  @override
+  Future<void> initialize() async {
+    _initialized = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> play() async {}
+
+  @override
+  Future<void> replay() async {}
 }

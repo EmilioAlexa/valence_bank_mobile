@@ -13,6 +13,7 @@ import 'package:valence_mobile/features/maps/data/location_repository.dart';
 import 'package:valence_mobile/features/maps/domain/nearby_location.dart';
 import 'package:valence_mobile/features/maps/presentation/controllers/branches_controller.dart';
 import 'package:valence_mobile/features/maps/presentation/widgets/branch_card.dart';
+import 'package:valence_mobile/features/maps/presentation/widgets/location_details_bottom_sheet.dart';
 
 class BranchesPage extends StatefulWidget {
   const BranchesPage({
@@ -232,9 +233,7 @@ class _BranchesPageState extends State<BranchesPage> {
             ),
             AppSpacing.gapL,
             SectionHeader(
-              title: _isSearching
-                  ? 'Search Results'
-                  : 'Nearby Branches & ATMs',
+              title: _isSearching ? 'Search Results' : 'Nearby Branches & ATMs',
             ),
             AppSpacing.gapM,
             if (_controller.isLoading)
@@ -260,15 +259,11 @@ class _BranchesPageState extends State<BranchesPage> {
               ...visibleLocations.expand(
                 (location) => [
                   BranchCard(
-                    icon: location.type == 'atm'
-                        ? Icons.local_atm_rounded
-                        : Icons.account_balance_rounded,
-                    name: location.name,
-                    address: location.address,
-                    distance: '${location.distanceKm.toStringAsFixed(1)} km',
-                    openUntil: location.type == 'atm'
-                        ? 'ATM'
-                        : 'Sucursal disponible',
+                    location: location,
+                    onTap: () => LocationDetailsBottomSheet.show(
+                      context,
+                      location,
+                    ),
                   ),
                   AppSpacing.gapM,
                 ],
