@@ -18,6 +18,7 @@ import 'package:valence_mobile/features/profile/data/repositories/api_account_re
 import 'package:valence_mobile/features/profile/data/services/account_data_service.dart';
 import 'package:valence_mobile/features/profile/data/services/profile_photo_picker_service.dart';
 import 'package:valence_mobile/features/profile/domain/repositories/account_repository.dart';
+import 'package:valence_mobile/features/profile/domain/use_cases/get_my_account.dart';
 import 'package:valence_mobile/features/splash/data/services/splash_delay_service.dart';
 import 'package:valence_mobile/features/transactions/data/repositories/api_movement_repository.dart';
 import 'package:valence_mobile/features/transactions/data/services/movement_data_service.dart';
@@ -73,6 +74,13 @@ abstract final class AppDependencies {
     getMovements: GetMovements(movementRepository),
     pdfDocumentService: pdfDocumentService,
     pdfShareService: pdfShareService,
+    getMyAccount: GetMyAccount(accountRepository),
+    currentSessionId: () => authRepository.currentUserId,
   );
   static const SplashDelayService splashDelayService = SplashDelayService();
+
+  static void resetUserScopedState(String? userId) {
+    transactionsController.resetForSession(userId);
+    dataRefreshCoordinator.clear();
+  }
 }

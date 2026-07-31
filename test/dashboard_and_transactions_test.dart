@@ -128,6 +128,7 @@ void main() {
       6,
       (index) => Transaction(
         type: MovementType.deposit,
+        transferDirection: TransferDirection.none,
         amount: index + 1,
         description: 'Movement $index',
       ),
@@ -178,7 +179,7 @@ void main() {
       MovementType.deposit,
     );
     expect(
-      TransactionDto.fromJson({'movement_type': 'transfer'}).toDomain().type,
+      TransactionDto.fromJson({'type': 'transfer'}).toDomain().type,
       MovementType.transfer,
     );
     expect(

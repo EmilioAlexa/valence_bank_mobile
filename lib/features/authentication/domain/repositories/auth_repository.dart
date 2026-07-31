@@ -3,8 +3,10 @@ import 'package:valence_mobile/features/authentication/domain/models/auth_status
 
 abstract interface class AuthRepository implements Repository {
   bool get isAuthenticated;
+  String? get currentUserId;
 
   Stream<bool> get authenticationChanges;
+  Stream<String?> get sessionIdentityChanges;
 
   Future<bool> restoreSession();
 

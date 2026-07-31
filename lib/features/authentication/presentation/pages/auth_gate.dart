@@ -19,6 +19,7 @@ class _AuthGateState extends State<AuthGate> {
     super.initState();
     _controller = AuthGateController(
       repository: AppDependencies.authRepository,
+      onSessionChanged: AppDependencies.resetUserScopedState,
     )..initialize();
   }
 

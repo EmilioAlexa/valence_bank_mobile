@@ -64,8 +64,9 @@ class PdfDocumentService {
   }
 
   Future<Uint8List> createMovementReport(
-    List<PdfMovementRow> movements,
-  ) async {
+    List<PdfMovementRow> movements, {
+    PdfMovementReportMetadata metadata = const PdfMovementReportMetadata(),
+  }) async {
     if (movements.isEmpty) {
       throw const DocumentException(
         'Load at least one movement before creating a report.',
@@ -79,11 +80,18 @@ class PdfDocumentService {
           margin: const pw.EdgeInsets.all(40),
           build: (_) {
             return [
-              _header('Loaded movements report'),
+              _header('Transaction history'),
               pw.SizedBox(height: 8),
+              if (metadata.userName != null)
+                pw.Text('Account holder: ${metadata.userName}'),
+              if (metadata.maskedClabe != null)
+                pw.Text('CLABE: ${metadata.maskedClabe}'),
               pw.Text(
-                'This report contains ${movements.length} movement(s) '
-                'currently loaded in the app.',
+                'Report generated at: ${DateTime.now().toLocalDateTimeLabel()}',
+              ),
+              pw.Text(
+                '${movements.length} movement(s) included. This report contains '
+                'only movements currently loaded in the app.',
                 style: const pw.TextStyle(
                   color: PdfColors.grey700,
                   fontSize: 10,
@@ -107,7 +115,7 @@ class PdfDocumentService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        'Movement $index',
+                        '$index. ${movement.title}',
                         style: const pw.TextStyle(
                           fontWeight: pw.FontWeight.bold,
                         ),
@@ -124,8 +132,24 @@ class PdfDocumentService {
                           'Description: ${movement.description}',
                         ),
                       ],
+                      if (movement.occurredAt != null) ...[
+                        pw.SizedBox(height: 6),
+                        pw.Text(
+                          'Date: ${movement.occurredAt!.toLocalDateLabel()}',
+                        ),
+                        pw.SizedBox(height: 6),
+                        pw.Text(
+                          'Time: ${movement.occurredAt!.toLocalTimeLabel()}',
+                        ),
+                      ],
+                      if (movement.status != null) ...[
+                        pw.SizedBox(height: 6),
+                        pw.Text('Status: ${movement.status}'),
+                      ],
                       if (movement.amount == null &&
-                          movement.description == null) ...[
+                          movement.description == null &&
+                          movement.occurredAt == null &&
+                          movement.status == null) ...[
                         pw.SizedBox(height: 6),
                         pw.Text('No additional details are available.'),
                       ],

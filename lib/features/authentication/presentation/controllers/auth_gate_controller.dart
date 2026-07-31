@@ -4,11 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:valence_mobile/features/authentication/domain/repositories/auth_repository.dart';
 
 class AuthGateController extends ChangeNotifier {
-  AuthGateController({required AuthRepository repository})
-      : _repository = repository;
+  AuthGateController({
+    required AuthRepository repository,
+    void Function(String? userId)? onSessionChanged,
+  })  : _repository = repository,
+        _onSessionChanged = onSessionChanged;
 
   final AuthRepository _repository;
-  StreamSubscription<bool>? _subscription;
+  final void Function(String? userId)? _onSessionChanged;
+  StreamSubscription<String?>? _subscription;
   bool _isDisposed = false;
 
   bool _isResolving = true;
@@ -20,13 +24,15 @@ class AuthGateController extends ChangeNotifier {
   Future<void> initialize() async {
     final restored = await _repository.restoreSession();
     if (_isDisposed) return;
-    _subscription = _repository.authenticationChanges.listen(_updateSession);
-    _updateSession(restored);
+    _subscription =
+        _repository.sessionIdentityChanges.listen(_updateSessionIdentity);
+    _updateSessionIdentity(restored ? _repository.currentUserId : null);
   }
 
-  void _updateSession(bool isAuthenticated) {
+  void _updateSessionIdentity(String? userId) {
     if (_isDisposed) return;
-    _isAuthenticated = isAuthenticated;
+    _onSessionChanged?.call(userId);
+    _isAuthenticated = userId != null;
     _isResolving = false;
     notifyListeners();
   }

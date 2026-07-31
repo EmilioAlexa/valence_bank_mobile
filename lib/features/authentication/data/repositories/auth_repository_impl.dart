@@ -12,10 +12,18 @@ class AuthRepositoryImpl implements AuthRepository {
   bool get isAuthenticated => _service.hasValidSession;
 
   @override
+  String? get currentUserId => _service.currentSession?.user.id;
+
+  @override
   Stream<bool> get authenticationChanges {
     return _service.authStateChanges.map(
       (state) => state.session != null && !state.session!.isExpired,
     );
+  }
+
+  @override
+  Stream<String?> get sessionIdentityChanges {
+    return _service.authStateChanges.map((state) => state.session?.user.id);
   }
 
   @override

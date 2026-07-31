@@ -6,7 +6,7 @@ abstract final class ReceiptTimestampResolver {
     required List<Transaction> movements,
   }) {
     for (final movement in movements) {
-      if (movement.reference == operationReference) {
+      if (movement.internalId == operationReference) {
         return movement.createdAt;
       }
     }

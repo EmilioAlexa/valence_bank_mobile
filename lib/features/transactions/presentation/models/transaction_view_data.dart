@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:valence_mobile/core/extensions/date_time_formatting.dart';
 import 'package:valence_mobile/core/extensions/financial_formatting.dart';
 import 'package:valence_mobile/features/transactions/domain/models/transaction.dart';
+import 'package:valence_mobile/features/transactions/domain/services/movement_classifier.dart';
 
 class TransactionViewData {
   const TransactionViewData({
@@ -25,30 +26,27 @@ class TransactionViewData {
   factory TransactionViewData.fromTransaction(Transaction transaction) {
     final classification = switch (transaction.type) {
       MovementType.deposit => (
-          title: 'Deposit',
+          title: MovementClassifier.label(transaction),
           icon: Icons.south_west_rounded,
           isPositive: true,
         ),
       MovementType.transfer => (
-          title: 'Transfer',
+          title: MovementClassifier.label(transaction),
           icon: Icons.swap_horiz_rounded,
           isPositive: null,
         ),
       MovementType.withdrawal => (
-          title: 'Withdrawal',
+          title: MovementClassifier.label(transaction),
           icon: Icons.north_east_rounded,
           isPositive: false,
         ),
       MovementType.unknown => (
-          title: 'Movement',
+          title: MovementClassifier.label(transaction),
           icon: Icons.receipt_long_outlined,
           isPositive: null,
         ),
     };
-    final detailParts = [
-      if (transaction.reference != null) 'Reference ${transaction.reference}',
-      if (transaction.status != null) transaction.status!,
-    ];
+    final detailParts = [if (transaction.status != null) transaction.status!];
     return TransactionViewData(
       title: classification.title,
       subtitle: transaction.description ?? 'No description available',

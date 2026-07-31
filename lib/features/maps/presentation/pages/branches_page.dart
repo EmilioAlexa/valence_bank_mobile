@@ -252,8 +252,8 @@ class _BranchesPageState extends State<BranchesPage> {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   _isSearching
-                      ? 'No encontramos ubicaciones que coincidan con tu búsqueda.'
-                      : 'No encontramos sucursales o cajeros cercanos.',
+                      ? 'We couldn\'t find any locations that match your search.'
+                      : 'We couldn\'t find any nearby branches or ATMs.',
                 ),
               )
             else

@@ -10,4 +10,9 @@ class DataRefreshCoordinator extends ChangeNotifier {
     _account = account;
     notifyListeners();
   }
+
+  void clear() {
+    _account = null;
+    notifyListeners();
+  }
 }

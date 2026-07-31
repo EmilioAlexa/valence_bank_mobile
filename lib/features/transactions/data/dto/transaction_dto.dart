@@ -2,52 +2,51 @@ import 'package:valence_mobile/features/transactions/domain/models/transaction.d
 
 class TransactionDto {
   const TransactionDto({
+    this.id,
     this.type,
     this.amount,
     this.description,
     this.createdAt,
-    this.reference,
     this.status,
   });
 
+  final String? id;
   final String? type;
   final double? amount;
   final String? description;
   final DateTime? createdAt;
-  final String? reference;
   final String? status;
 
   factory TransactionDto.fromJson(Map<String, dynamic> json) {
     return TransactionDto(
-      type: _string(json, const ['type', 'movement_type', 'movementType']),
+      id: _string(json['id']),
+      type: _string(json['type']),
       amount: _number(json['amount']),
-      description: _string(json, const ['description']),
-      createdAt: _date(
-        _value(json, const ['created_at', 'createdAt', 'timestamp', 'date']),
-      ),
-      reference: _string(json, const ['reference']),
-      status: _string(json, const ['status']),
+      description: _string(json['description']),
+      createdAt: _date(json['created_at']),
+      status: _string(json['status']),
     );
   }
 
   Map<String, dynamic> toJson() => {
+        if (id != null) 'id': id,
         if (type != null) 'type': type,
         if (amount != null) 'amount': amount,
         if (description != null) 'description': description,
         if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
-        if (reference != null) 'reference': reference,
         if (status != null) 'status': status,
       };
 
   TransactionDto copyWith({
+    Object? id = _unset,
     Object? type = _unset,
     Object? amount = _unset,
     Object? description = _unset,
     Object? createdAt = _unset,
-    Object? reference = _unset,
     Object? status = _unset,
   }) {
     return TransactionDto(
+      id: identical(id, _unset) ? this.id : id as String?,
       type: identical(type, _unset) ? this.type : type as String?,
       amount: identical(amount, _unset) ? this.amount : amount as double?,
       description: identical(description, _unset)
@@ -56,32 +55,23 @@ class TransactionDto {
       createdAt: identical(createdAt, _unset)
           ? this.createdAt
           : createdAt as DateTime?,
-      reference:
-          identical(reference, _unset) ? this.reference : reference as String?,
       status: identical(status, _unset) ? this.status : status as String?,
     );
   }
 
   Transaction toDomain() {
     return Transaction(
+      internalId: id,
       type: _movementType(type),
+      transferDirection: TransferDirection.none,
       amount: amount,
       description: description,
       createdAt: createdAt,
-      reference: reference,
       status: status,
     );
   }
 
-  static Object? _value(Map<String, dynamic> json, List<String> keys) {
-    for (final key in keys) {
-      if (json.containsKey(key)) return json[key];
-    }
-    return null;
-  }
-
-  static String? _string(Map<String, dynamic> json, List<String> keys) {
-    final value = _value(json, keys);
+  static String? _string(Object? value) {
     return value is String && value.trim().isNotEmpty ? value.trim() : null;
   }
 
